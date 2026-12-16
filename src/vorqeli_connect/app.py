@@ -1499,6 +1499,49 @@ class ConnectApp(tk.Tk):
         finally:
             self.events.put(('idle','disconnect'))
 
+    def _restore_legacy_hosts(self):
+        """Explicit cleanup of verified legacy HOSTS overlays; never install new ones."""
+        if (self._quitting or self.running_job or self._disconnecting
+                or self.settings.desired_enabled):
+            messagebox.showwarning('Старые HOSTS', 'Сначала отключите VORQELI.', parent=self)
+            return
+        if os.name == 'nt' and not is_admin():
+            messagebox.showwarning('Старые HOSTS', 'Нужны права администратора.', parent=self)
+            return
+        from .hosts_connection import HOSTS_JOURNAL, restore_hosts_only
+        from .geohide_uninstall_guard import inspect_pending
+        try:
+            pending = inspect_pending(hosts_path(), HOSTS_JOURNAL)
+        except (OSError, ValueError, RuntimeError) as exc:
+            messagebox.showerror('Старые HOSTS', 'Не удалось безопасно проверить HOSTS: ' + str(exc), parent=self)
+            return
+        if not pending['pending']:
+            messagebox.showinfo('Старые HOSTS', 'Управляемых правил прежних версий нет.', parent=self)
+            return
+        if not messagebox.askyesno(
+                'Восстановление HOSTS',
+                'Удалить только управляемые блоки VORQELI/GeoHide прошлых версий?\\n'
+                'Ручные строки HOSTS будут сохранены.\\n\\n'
+                'Если блок изменён сторонней программой, восстановление остановится.',
+                parent=self):
+            return
+        try:
+            if pending['journal_present'] or pending['geohide_block']:
+                restore_hosts_only()
+            # GeoHide rollback may restore an older optional VORQELI block.
+            # Remove that only after the verified GeoHide restoration succeeds.
+            remove_optional_hosts(hosts_path())
+            remaining = inspect_pending(hosts_path(), HOSTS_JOURNAL)
+            if remaining['pending']:
+                raise RuntimeError('Остались управляемые записи; требуется ручная проверка.')
+        except (OSError, ValueError, RuntimeError) as exc:
+            self.detail = 'Не удалось восстановить старые HOSTS: ' + str(exc)
+            messagebox.showerror('Восстановление HOSTS', self.detail, parent=self)
+        else:
+            self.detail = 'Старые управляемые HOSTS удалены; ручные записи сохранены.'
+            messagebox.showinfo('Восстановление HOSTS', self.detail, parent=self)
+        self._draw()
+
     def _restore_dns(self):
         # Never race a connect/disconnect worker or start two PowerShell DNS
         # restorations for the same adapter backup. The toggle is reset only
