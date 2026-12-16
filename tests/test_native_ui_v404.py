@@ -112,7 +112,10 @@ def test_network_view_does_not_hide_dns_error(monkeypatch):
     app=FakeApp();app.selected_page='Сеть и стратегии'
     app.controller.status=lambda:NS(overall='error',dpi='off',telegram='off',dns='error')
     ui.draw(app)
-    assert 'HOSTS: ошибка' in captured
+    # A stale legacy third-module report cannot reintroduce GeoHide into UI.
+    assert 'HOSTS: ошибка' not in captured
+    assert 'TG-WS-PROXY' in ' '.join(captured)
+    assert all('GeoHide' not in label for _,_,label in app._controls)
 
 
 def test_missing_icon_tcl_failure_is_graceful(monkeypatch):
