@@ -579,10 +579,28 @@ class Scene:
             self._setting(363,y,920,left)
             if right:self._setting(974,y,1470,right)
         self.rr((976,553,1468,722),'surface2','edge',16)
-        self.txt(1001,581,'Без изменения DNS / HOSTS',20,'text',True)
-        self.txt(1001,632,'Новые подключения не применяют системные',
-                 15,'muted')
-        self.txt(1001,655,'правила GeoHide или DNS адаптеров.',15,'muted')
+        # Legacy cleanup is the sole remaining HOSTS/DNS entry point; never
+        # strand users who upgraded with a managed block still installed.
+        from .config import APP_DIR
+        from .geohide import STATE_FILE
+        from .geohide_doh import DOH_STATE_FILE
+        pending_hosts = (APP_DIR / 'geohide-hosts-restore.json').exists()
+        pending_dns = STATE_FILE.exists() or DOH_STATE_FILE.exists()
+        if pending_hosts or pending_dns:
+            self.txt(1000,570,'Остались правила прежней версии',19,'amber',True)
+            self.txt(1000,604,'Очистите старые настройки перед удалением.',15,'muted')
+            if pending_hosts:
+                self.button((991,644,1221,704),'ОЧИСТИТЬ HOSTS',
+                            self.app._show_hosts_manager,kind='secondary',size=15)
+            if pending_dns:
+                self.button((1227 if pending_hosts else 991,644,1462,704),
+                            'ВОССТАНОВИТЬ DNS',self.app._restore_dns,
+                            kind='secondary',size=14)
+        else:
+            self.txt(1001,581,'Без изменения DNS / HOSTS',20,'text',True)
+            self.txt(1001,632,'Новые подключения не меняют системные',
+                     15,'muted')
+            self.txt(1001,655,'правила или настройки адаптеров.',15,'muted')
         self.rr((344,772,1490,924),'surface2','edge',19)
         self.txt(378,799,'Стратегии подключения',28,'text',True)
         self.txt(379,847,'AUTO ALT1–ALT13 · ручные профили · Game Filter · IPSet',18,'muted')
