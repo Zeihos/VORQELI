@@ -206,9 +206,9 @@ class ConnectApp(tk.Tk):
         def configure():
             try:
                 mode = configure_startup(True)
-                if mode == 'registry' and (self.settings.connect_dpi or self.settings.connect_dns):
+                if mode == 'registry' and self.settings.connect_dpi:
                     self.events.put(('progress',
-                        'Автозапуск включён. Для DPI/GeoHide при следующем входе могут понадобиться права администратора.'))
+                        'Автозапуск включён. Для WinWS при следующем входе могут понадобиться права администратора.'))
             except Exception as exc:
                 self.events.put(('progress',f'Не удалось настроить автозапуск: {exc}'))
         threading.Thread(target=configure,daemon=True,name='StartupRegistration').start()
@@ -218,9 +218,9 @@ class ConnectApp(tk.Tk):
         save_settings(self.settings)
         messagebox.showinfo('VORQELI Connect',
             'Первое подключение может загрузить официальный DPI-пакет Flowseal (проверяется SHA-256).\n\n'
-            'Для WinDivert и изменения Windows HOSTS потребуются права администратора (UAC).\n'
-            'При включённом автозапуске программа создаст задачу Windows, чтобы затем работать из трея.\n\n'
-            'GeoHide + Flowseal используют управляемый HOSTS. При отключении удаляется только собственный проверенный блок.',parent=self)
+            'Для WinWS / WinDivert потребуются права администратора (UAC).\n'
+            'TG-WS-PROXY использует локальный MTProto-порт и не изменяет системный DNS.\n\n'
+            'Ранее применённые HOSTS или GeoHide можно восстановить в разделе настроек, если остались их журналы.',parent=self)
 
     def _launch_tray(self):
         try:
@@ -1330,6 +1330,13 @@ class ConnectApp(tk.Tk):
             messagebox.showwarning('Telegram','Сначала подключите Telegram-прокси',parent=self)
 
     def _toggle_setting(self,key):
+        if key == 'connect_dns':
+            # Compatibility method may be invoked by old shortcuts/extensions.
+            # Never allow the removed GeoHide engine to be re-enabled.
+            self.settings.connect_dns = False
+            self.detail = 'GeoHide удалён из подключения. Доступны только WinWS и Telegram.'
+            self._draw()
+            return
         # Component selection is a next-connect setting. Never let the UI
         # report new desired modules while the old processes are still alive.
         if (key in ('connect_dpi', 'connect_telegram', 'connect_dns') and
@@ -1438,7 +1445,7 @@ class ConnectApp(tk.Tk):
                 messagebox.showwarning(
                     'Права администратора',
                     self.detail + ' Запустите приложение от администратора или '
-                    'отключите WinWS и HOSTS.', parent=self)
+                    'отключите WinWS в настройках.', parent=self)
                 self._draw()
             return
         if not automatic:
