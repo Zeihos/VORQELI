@@ -368,42 +368,75 @@ class Scene:
         minimize(self.app)
 
     def home(self):
-        self.header(1,'Подключение','Управляйте модулями, смотрите состояние и запускайте диагностику')
-        self.rr((344,244,1490,505),'surface','edge',15)
-        status=getattr(self.report,'overall','off')
-        clr='green' if status=='connected' else 'amber' if status=='partial' else 'red' if status=='error' else 'cyan'
-        self.rr((375,304,495,425),'surface2','edge',14)
-        if not self.logo(386,315,98):
-            self.txt(435,365,'V',64,'cyan',True,anchor='center')
-        self.pill((528,274,876,315),'МОДУЛИ ЗАПУЩЕНЫ' if status=='connected' else 'ЧАСТЬ МОДУЛЕЙ ЗАПУЩЕНА' if status=='partial' else 'ОШИБКА МОДУЛЕЙ' if status=='error' else 'ГОТОВО К ПОДКЛЮЧЕНИЮ',clr)
-        active=status=='connected'
-        label='Модули запущены' if active else 'Часть модулей запущена' if status=='partial' else 'Ошибка подключения' if status=='error' else 'Обход отключён'
-        self.txt(527,337,label,34,'text',True,width=600)
-        strategy=getattr(self.app.controller,'active_dpi_mode',None) or self.settings.dpi_mode
-        self.txt(528,398,'DPI / WinWS  ·  '+('AUTO 1–13' if strategy=='alt_auto' else strategy.upper()),17,'muted')
-        selected=[name for name in ('dpi','telegram','dns') if getattr(self.settings,'connect_'+name,False)]
-        on=sum(getattr(self.report,n,'off')=='on' for n in selected)
-        self.txt(528,439,f'Модули: {on}/{len(selected)} · не проверка доступа к сайтам',14,'dim',width=630)
-        desired=bool(getattr(self.settings,'desired_enabled',False))
-        self.button((1179,385,1457,463),'ПОДКЛЮЧЕНИЕ...' if getattr(self.app,'running_job',False) else 'ОТКЛЮЧИТЬ' if desired else 'ПОДКЛЮЧИТЬ',self.app._start_disconnect if desired else self.app._start_connect,enabled=not getattr(self.app,'_disconnecting',False) and not getattr(self.app,'running_job',False),size=19)
-        cards=[('DPI / WinWS','dpi','Сеть и стратегии'),('Telegram','telegram','Настройки'),('GeoHide DNS','dns','Сеть и стратегии')]
-        for i,(title,key,target) in enumerate(cards):
-            left=344+i*382
-            self.card((left,526,left+364,696),title)
-            stat=getattr(self.report,key,'off')
-            color='green' if stat=='on' else 'red' if stat=='error' else 'dim'
-            self.circle(left+33,611,7,color)
-            self.txt(left+53,595,'Запущен' if stat=='on' else 'Ошибка' if stat=='error' else 'Отключён',16,color,True)
-            self.line(left+24,643,left+340,643,'edge')
-            note=('Стратегия: '+self.settings.dpi_mode.upper()) if key=='dpi' else 'Локальный MTProto' if key=='telegram' else ('DoH / HTTPS' if self.settings.dns_mode=='doh' else 'IPv4 DNS')
-            self.txt(left+25,657,note,15,'muted',width=317)
-            self.button((left+294,555,left+345,602),'›',lambda p=target:self.app._page(p),kind='secondary',size=25)
-        self.rr((344,721,1490,935),'surface','edge',17)
-        self.txt(381,742,'Быстрые действия',25,'text',True)
-        self.txt(382,784,'Проверка сервисов, история событий и параметры сети',17,'muted')
-        for i,(name,page) in enumerate((('Диагностика','Диагностика'),('История событий','История'),('Настройки сети','Сеть и стратегии'))):
-            left=367+i*373
-            self.button((left,835,left+351,916),name+'   ›',lambda p=page:self.app._page(p),kind='secondary',size=19)
+        """Two live engines, one real action, no marketing mock states."""
+        report = self.report
+        status = getattr(report, 'overall', 'off')
+        desired = bool(self.settings.desired_enabled)
+        busy = bool(getattr(self.app, 'running_job', False))
+        disconnecting = bool(getattr(self.app, '_disconnecting', False))
+        active = status == 'connected'
+        color = ('green' if active else 'amber' if status == 'partial'
+                 else 'red' if status == 'error' else 'muted')
+        self.txt(365,141,'ВОТ ТВОЯ СЕТЬ.',51,'text',True)
+        self.txt(369,216,'Два движка. Одна кнопка. Всё под контролем.',21,'muted')
+        self.rr((344,276,1490,556),'surface','edge',25)
+        self.rr((370,308,880,360),'surface2','edge',21)
+        self.circle(401,334,8,color)
+        title = ('Все выбранные модули запущены' if active else
+                 'Частичное подключение' if status == 'partial' else
+                 'Требуется внимание' if status == 'error' else 'Можно подключаться')
+        self.txt(423,320,title,19,'text',True,width=420)
+        self.txt(372,395,'Подключено' if active else 'Не подключено',38,'text',True)
+        self.txt(373,463,'Программа управляет локальными процессами, а не обещает доступность сайтов.',
+                 16,'muted',width=720)
+        self.txt(372,510,'WINWS  +  TG-WS-PROXY',15,'dim',True)
+        action = ('ОТКЛЮЧАЕМ…' if disconnecting else
+                  'ОТМЕНИТЬ ПОДКЛЮЧЕНИЕ' if desired and busy else
+                  'ОТКЛЮЧИТЬ' if desired else 'ПОДКЛЮЧИТЬ')
+        self.button((1090,385,1451,476),action,
+                    self.app._start_disconnect if desired else self.app._start_connect,
+                    kind='secondary' if desired else 'primary',
+                    size=19,enabled=not disconnecting and (desired or not busy))
+        chosen = tuple(k for k in ('dpi','telegram')
+                       if getattr(self.settings, 'connect_'+k, False))
+        started = sum(getattr(report,k,'off') == 'on' for k in chosen)
+        self.txt(1270,496,f'Запущено модулей: {started} / {len(chosen)}',
+                 14,'muted',anchor='center')
+        modules = (
+            ('01','WINWS  /  DPI','dpi','Flowseal zapret',
+             'Профили ALT1–ALT13, IPSet и игровой фильтр.'),
+            ('02','TELEGRAM  /  PROXY','telegram','Flowseal tg-ws-proxy',
+             'Локальное подключение Telegram Desktop.'),
+        )
+        for i,(number,title,key,source,description) in enumerate(modules):
+            left=344+i*573
+            right=left+560
+            self.rr((left,580,right,790),'surface','edge',24)
+            self.txt(left+27,608,number,15,'dim',True)
+            self.txt(left+83,601,title,24,'text',True)
+            self.txt(left+28,649,source,16,'muted')
+            self.txt(left+28,688,description,15,'dim',width=480)
+            selected=getattr(self.settings,'connect_'+key,False)
+            observed=getattr(report,key,'off')
+            label=('В РАБОТЕ' if observed=='on' and selected else
+                   'ОШИБКА' if observed=='error' and selected else
+                   'ОТКЛЮЧЕН В НАСТРОЙКАХ' if not selected else 'ОЖИДАЕТ')
+            tone='green' if observed=='on' and selected else 'red' if observed=='error' and selected else 'muted'
+            self.circle(left+36,752,6,tone)
+            self.txt(left+54,739,label,14,tone,True)
+            self.button((right-84,723,right-26,772),'›',
+                        lambda p=('Сеть и стратегии' if key=='dpi' else 'Настройки'):
+                            self.app._page(p),kind='secondary',size=23)
+        self.rr((344,812,1490,934),'surface','edge',23)
+        self.txt(374,832,'БЫСТРЫЕ ДЕЙСТВИЯ',15,'dim',True)
+        for i,(label,page) in enumerate((
+            ('Проверить сервисы','Диагностика'),
+            ('История соединений','История'),
+            ('Настроить стратегии','Сеть и стратегии'))):
+            x=370+i*373
+            self.button((x,872,x+349,916),label+'  ↗',
+                        lambda p=page:self.app._page(p),
+                        kind='secondary',size=16)
 
     def diagnostics(self):
         self.header(2,'Диагностика сервисов','HTTPS-ответы не подтверждают авторизацию или обход ограничений')
