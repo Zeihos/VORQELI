@@ -86,3 +86,70 @@ def test_saving_legacy_true_never_persists_geohide(tmp_path):
     path = tmp_path / 'settings.json'
     save_settings(Settings(connect_dns=True), path)
     assert json.loads(path.read_text(encoding='utf-8'))['connect_dns'] is False
+
+
+def _legacy_ui(monkeypatch, hosts_file, journal):
+    from types import SimpleNamespace
+    from vorqeli_connect import app as window, hosts_connection
+    monkeypatch.setattr(window, 'hosts_path', lambda: hosts_file)
+    monkeypatch.setattr(window, 'is_admin', lambda: True)
+    monkeypatch.setattr(hosts_connection, 'hosts_path', lambda: hosts_file)
+    monkeypatch.setattr(hosts_connection, 'HOSTS_JOURNAL', journal)
+    dialogs = []
+    monkeypatch.setattr(window.messagebox, 'showinfo',
+                        lambda *args, **kw: dialogs.append(('info', args)))
+    monkeypatch.setattr(window.messagebox, 'showwarning',
+                        lambda *args, **kw: dialogs.append(('warning', args)))
+    monkeypatch.setattr(window.messagebox, 'showerror',
+                        lambda *args, **kw: dialogs.append(('error', args)))
+    fake = SimpleNamespace(settings=Settings(desired_enabled=False),
+                           _quitting=False, running_job=False,
+                           _disconnecting=False, detail='', _draw=lambda: None)
+    return window, fake, dialogs
+
+
+def test_legacy_optional_hosts_cleaned_with_explicit_confirm_and_manual_lines_kept(tmp_path, monkeypatch):
+    from vorqeli_connect.hosts_overlay import START, END
+    hosts_file = tmp_path / 'hosts'
+    original = '127.0.0.1 localhost\\n9.9.9.9 custom.example.org\\n'
+    hosts_file.write_text(original + START + '\\n1.1.1.1 discord.com\\n' + END + '\\n', encoding='utf-8')
+    window, fake, dialogs = _legacy_ui(monkeypatch, hosts_file, tmp_path / 'missing-journal')
+    monkeypatch.setattr(window.messagebox, 'askyesno', lambda *a, **kw: True)
+    window.ConnectApp._restore_legacy_hosts(fake)
+    assert hosts_file.read_text(encoding='utf-8') == original
+    assert dialogs[-1][0] == 'info'
+
+
+def test_old_hosts_cleanup_requires_confirmation_and_off_state(tmp_path, monkeypatch):
+    from vorqeli_connect.hosts_overlay import START, END
+    hosts_file = tmp_path / 'hosts'
+    initial = '127.0.0.1 localhost\\n' + START + '\\n8.8.8.8 test.example.org\\n' + END + '\\n'
+    hosts_file.write_text(initial, encoding='utf-8')
+    window, fake, dialogs = _legacy_ui(monkeypatch, hosts_file, tmp_path / 'journal')
+    monkeypatch.setattr(window.messagebox, 'askyesno', lambda *a, **kw: False)
+    window.ConnectApp._restore_legacy_hosts(fake)
+    assert hosts_file.read_text(encoding='utf-8') == initial
+    fake.settings.desired_enabled = True
+    window.ConnectApp._restore_legacy_hosts(fake)
+    assert hosts_file.read_text(encoding='utf-8') == initial
+    assert dialogs[-1][0] == 'warning'
+
+
+def test_verified_legacy_geohide_rollback_works_offline(tmp_path, monkeypatch):
+    from vorqeli_connect import geohide_hosts_feed as feed
+    hosts_file = tmp_path / 'hosts'
+    journal = tmp_path / 'geohide-journal.json'
+    original = '127.0.0.1 localhost\\n'
+    hosts_file.write_text(original, encoding='utf-8')
+    sample = ('### geohide.ru: hosts file\\n'
+              '# Последнее обновление: 20.10.2026 04:56:02\\n'
+              '# Регион серверов: RU\\n'
+              '8.8.8.8 restore.example.org\\n'
+              '### geohide.ru: end hosts file\\n')
+    feed.apply(hosts_file, feed.parse_official(sample, min_domains=1), journal)
+    window, fake, dialogs = _legacy_ui(monkeypatch, hosts_file, journal)
+    monkeypatch.setattr(window.messagebox, 'askyesno', lambda *a, **kw: True)
+    window.ConnectApp._restore_legacy_hosts(fake)
+    assert hosts_file.read_text(encoding='utf-8') == original
+    assert not journal.exists()
+    assert dialogs[-1][0] == 'info'
