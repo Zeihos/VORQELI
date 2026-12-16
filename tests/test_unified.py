@@ -91,7 +91,7 @@ def test_single_connect_starts_all_three_selected_components(monkeypatch, tmp_pa
     monkeypatch.setattr(unified, 'port_is_free', lambda port: True)
     monkeypatch.setattr(unified, 'port_is_listening', lambda port: True)
     monkeypatch.setattr(unified.time, 'sleep', lambda seconds: None)
-    settings = Settings(dpi_mode='alt1', launch_at_startup=False)
+    settings = Settings(dpi_mode='alt1', connect_dns=True, launch_at_startup=False)
     applied = []
     controller = unified.UnifiedController(
         settings, assets=lambda **kwargs: tmp_path,
@@ -117,7 +117,7 @@ def test_connect_keeps_partial_status_if_dns_fails(monkeypatch, tmp_path):
     def failed_dns():
         raise RuntimeError('DNS adapter unavailable')
     controller = unified.UnifiedController(
-        Settings(dpi_mode='alt1', launch_at_startup=False),
+        Settings(dpi_mode='alt1', connect_dns=True, launch_at_startup=False),
         assets=lambda **kwargs: tmp_path, dns_on=failed_dns)
     controller.dpi = FakeEngine()
     controller.telegram = FakeEngine()
