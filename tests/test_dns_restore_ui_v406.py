@@ -80,10 +80,10 @@ def test_worker_exception_still_sends_completion_event(fake,monkeypatch):
     assert fake.events.get_nowait()==('dns_restore_done',None)
 
 
-def test_network_restore_button_is_disabled_while_pending(monkeypatch):
+def test_legacy_restore_button_is_disabled_while_pending(monkeypatch):
     from vorqeli_connect import native_ui as ui
     import inspect
-    source=inspect.getsource(ui.Scene.network)
+    source=inspect.getsource(ui.Scene.settings_page)
     assert "'_dns_restore_busy'" in source
     assert 'enabled=not getattr' in source
     assert 'running_job' in source
