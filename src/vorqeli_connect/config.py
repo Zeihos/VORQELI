@@ -219,6 +219,9 @@ def save_settings(settings: Settings, path: Path = CONFIG_PATH) -> None:
             _persist_off_intent(path)
         tmp = path.with_suffix(".tmp")
         data = asdict(settings)
+        # GeoHide is no longer a selectable engine. Keep the compatibility
+        # field only for reading older configuration, never persist it as ON.
+        data['connect_dns'] = False
         data.pop('telegram_secret', None)
         data.pop('telegram_secret_dpapi_blob', None)
         data.pop('telegram_secret_error', None)
