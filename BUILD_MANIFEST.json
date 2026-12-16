@@ -406,8 +406,8 @@
       "sha256": "eeb93e199db16518575cda5ab159857c252b82a40e2e332720e9d651a286add9"
     },
     "src/vorqeli_connect/native_ui.py": {
-      "bytes": 41303,
-      "sha256": "4f3b28e379c04db66bf67db0843a256c3f045c0e4c4ac8b24dfbc9b6c767b3ee"
+      "bytes": 41838,
+      "sha256": "e5bc7de18fa5047d68571900958c26f84a0dfad9decce25f7fb17a7cd5513689"
     },
     "src/vorqeli_connect/network_audit.py": {
       "bytes": 15192,
@@ -590,8 +590,8 @@
       "sha256": "3251a674849d17e933d6bc4e2e214097381d87b785fffe4acc87ae568a4a6900"
     },
     "tests/test_dns_restore_ui_v406.py": {
-      "bytes": 3782,
-      "sha256": "4a640d4828801bcdc2395af51558f6e193409e106543b20231161a03ee6982f8"
+      "bytes": 3787,
+      "sha256": "d6d1ea26cfb1535650d4177cfd9872cc36af34361e18a18182d8719ff9910a95"
     },
     "tests/test_engine_adapters.py": {
       "bytes": 3873,
@@ -674,16 +674,16 @@
       "sha256": "dca60b91d07ed14343c75c853910199b537b7a968e019e419eaff8be18ff11cf"
     },
     "tests/test_native_ui_v402.py": {
-      "bytes": 3934,
-      "sha256": "152412e8214e0306deab389e8d87ab0b3657bfd2864b66abab36a57a65bfb29c"
+      "bytes": 3990,
+      "sha256": "7c3a018c3684a1aa5a908ae4392f39e1afcc16552c8cea52a8454314bb17bc33"
     },
     "tests/test_native_ui_v403.py": {
-      "bytes": 3030,
-      "sha256": "01e4b8ab185d42ab6c44dd2406297c465e408ff7466dcb3d2a98edf4d6e9bda9"
+      "bytes": 3018,
+      "sha256": "3489e426ca5a6835c5a307979f7052e299ec43bfd4c58403057fec96d215aa79"
     },
     "tests/test_native_ui_v404.py": {
-      "bytes": 5369,
-      "sha256": "d819b58accceba32cbc9e4854c5a36238e4c9ac2632c4e8c324c93a67032b655"
+      "bytes": 5567,
+      "sha256": "22ba1f99c80126e18b9083bc923001aee252832a6a98e762aacdad848ec9e328"
     },
     "tests/test_native_ui_v405.py": {
       "bytes": 3563,
@@ -818,8 +818,8 @@
       "sha256": "4bedfbfa7fd30c188cfcfad3772bd25e349b0573628010ea9b8295e7bd3e1092"
     },
     "tests/test_unified.py": {
-      "bytes": 15535,
-      "sha256": "84ff30c600876ab7d1d8847fd06ac79705cb3f74945fd0d83758544bb2f0dd5c"
+      "bytes": 15571,
+      "sha256": "2b87c1f5a18fad26ce8b6e6f54546bd9910289f765faeae8e7c9bbb65f202d22"
     },
     "tests/test_uninstall_safety_v22.py": {
       "bytes": 4166,
