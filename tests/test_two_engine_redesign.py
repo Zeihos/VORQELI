@@ -65,3 +65,24 @@ def test_frosted_background_is_cached_and_not_flat():
     assert native_ui._atmosphere() is image
     assert image.getpixel((5, 5)) != image.getpixel((800, 480))
     assert native_ui.C['strong'] == '#E9EAEE'
+
+
+def test_runtime_rejects_programmatically_reenabled_legacy_geohide(monkeypatch):
+    from vorqeli_connect import unified
+    requested = []
+    monkeypatch.setattr(unified, 'enable_hosts_only', lambda: requested.append('hosts'))
+    monkeypatch.setattr(unified, 'save_settings', lambda settings: None)
+    settings = Settings(connect_dpi=False, connect_telegram=False, connect_dns=True,
+                        launch_at_startup=False)
+    controller = unified.UnifiedController(settings)
+    result = controller.connect()
+    assert settings.connect_dns is False
+    assert result.dns == 'off'
+    assert requested == []
+
+
+def test_saving_legacy_true_never_persists_geohide(tmp_path):
+    from vorqeli_connect.config import save_settings
+    path = tmp_path / 'settings.json'
+    save_settings(Settings(connect_dns=True), path)
+    assert json.loads(path.read_text(encoding='utf-8'))['connect_dns'] is False
