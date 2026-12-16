@@ -77,7 +77,7 @@ class Settings:
     desired_enabled: bool = False
     connect_dpi: bool = True
     connect_telegram: bool = True
-    connect_dns: bool = True
+    connect_dns: bool = False
     window_geometry: str = "1170x740"
     first_launch_notice: bool = True
     telegram_link_opened: bool = False
@@ -185,6 +185,10 @@ def load_settings(path: Path = CONFIG_PATH) -> Settings:
     if data is None:
         return Settings()
     selected = _validate_settings_fields(data)
+    # VORQELI now has exactly two user-facing engines. Old installations may
+    # still carry connect_dns=True; never reactivate GeoHide/HOSTS on upgrade.
+    # Keep separate explicit legacy restoration tools for existing backups.
+    selected['connect_dns'] = False
     if _off_intent_present(path):
         # The last explicit OFF request wins over older/corrupt JSON and
         # even a previously persisted ON state.
