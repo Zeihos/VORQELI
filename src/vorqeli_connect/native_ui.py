@@ -390,9 +390,12 @@ class Scene:
         self.circle(401,334,8,color)
         title = ('Все выбранные модули запущены' if active else
                  'Частичное подключение' if status == 'partial' else
-                 'Требуется внимание' if status == 'error' else 'Можно подключаться')
+                 'Ошибка подключения' if status == 'error' else 'Можно подключаться')
         self.txt(423,320,title,19,'text',True,width=420)
-        self.txt(372,395,'Подключено' if active else 'Не подключено',38,'text',True)
+        self.txt(372,395,'Подключено' if active else
+                 'Частично запущено' if status == 'partial' else
+                 'Ошибка подключения' if status == 'error' else 'Не подключено',
+                 38,'text',True)
         self.txt(373,463,'Программа управляет локальными процессами, а не обещает доступность сайтов.',
                  16,'muted',width=720)
         self.txt(372,510,'WINWS  +  TG-WS-PROXY',15,'dim',True)
@@ -600,8 +603,12 @@ class Scene:
                             self.app._show_hosts_manager,kind='secondary',size=15)
             if pending_dns:
                 self.button((1227 if pending_hosts else 991,644,1462,704),
-                            'ВОССТАНОВИТЬ DNS',self.app._restore_dns,
-                            kind='secondary',size=14)
+                            ('ВОССТАНАВЛИВАЕМ…' if getattr(self.app,'_dns_restore_busy',False)
+                             else 'ВОССТАНОВИТЬ DNS'),self.app._restore_dns,
+                            kind='secondary',size=14,
+                            enabled=not getattr(self.app,'_dns_restore_busy',False)
+                            and not getattr(self.app,'running_job',False)
+                            and not getattr(self.app,'_disconnecting',False))
         else:
             self.txt(1001,581,'Без изменения DNS / HOSTS',20,'text',True)
             self.txt(1001,632,'Новые подключения не меняют системные',
