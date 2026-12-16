@@ -8,6 +8,7 @@ mutations occur in this renderer; existing ConnectApp callbacks own actions.
 from __future__ import annotations
 
 import math
+import os
 import sys
 import webbrowser
 from functools import lru_cache
@@ -593,14 +594,26 @@ class Scene:
         from .config import APP_DIR
         from .geohide import STATE_FILE
         from .geohide_doh import DOH_STATE_FILE
-        pending_hosts = (APP_DIR / 'geohide-hosts-restore.json').exists()
+        journal = APP_DIR / 'geohide-hosts-restore.json'
+        pending_hosts = journal.exists()
+        host_audit_failed = False
+        # Include old optional VORQELI blocks even without a GeoHide journal.
+        # Never read the host machine's HOSTS from headless test doubles.
+        if os.name == 'nt' and isinstance(self.app, tk.Misc):
+            try:
+                from .hosts_overlay import hosts_path
+                from .geohide_uninstall_guard import inspect_pending
+                pending_hosts = inspect_pending(hosts_path(), journal)['pending']
+            except (OSError, ValueError, RuntimeError):
+                host_audit_failed = True
         pending_dns = STATE_FILE.exists() or DOH_STATE_FILE.exists()
-        if pending_hosts or pending_dns:
+        if pending_hosts or pending_dns or host_audit_failed:
             self.txt(1000,570,'Остались правила прежней версии',19,'amber',True)
-            self.txt(1000,604,'Очистите старые настройки перед удалением.',15,'muted')
-            if pending_hosts:
+            self.txt(1000,604,'Проверьте старые настройки перед удалением.',15,'muted')
+            if pending_hosts or host_audit_failed:
                 self.button((991,644,1221,704),'ОЧИСТИТЬ HOSTS',
-                            self.app._show_hosts_manager,kind='secondary',size=15)
+                            lambda:self.app._restore_legacy_hosts(),
+                            kind='secondary',size=15)
             if pending_dns:
                 self.button((1227 if pending_hosts else 991,644,1462,704),
                             ('ВОССТАНАВЛИВАЕМ…' if getattr(self.app,'_dns_restore_busy',False)
