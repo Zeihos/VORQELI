@@ -40,6 +40,8 @@ def create_report(settings: Settings, *, is_windows: bool, admin: bool,
             'telegram_python_module': bool(telegram_available),
             'tray_library': bool(tray_available),
         },
+        # Legacy cleanup is intentionally read-only. GeoHide is no longer an
+        # available engine; expose pending recovery without advertising DNS.
         'dns_recovery_pending': bool(dns_backup_present),
         'doh_recovery_pending': bool(doh_recovery_pending),
         'dpi_integrity': dpi_integrity,
