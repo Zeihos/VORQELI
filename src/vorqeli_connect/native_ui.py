@@ -472,7 +472,7 @@ class Scene:
             self.txt(360,777,caption,15,'amber',width=1070)
         else:
             self.txt(360,787,'Дополнительная проверка',20,'text',True)
-        for i,(name,cb) in enumerate((('DNS / HOSTS',self.app._show_dns_audit),('ЖУРНАЛЫ',self.app._show_engine_logs),('TELEGRAM WEB',self.app._show_telegram_web_audit))):
+        for i,(name,cb) in enumerate((('ЖУРНАЛЫ',self.app._show_engine_logs),('TELEGRAM WEB',self.app._show_telegram_web_audit),('ПРОФИЛИ WINWS',lambda:self.app._page('Сеть и стратегии')))):
             x=352+i*380
             self.button((x,836,x+364,914),name,cb,kind='secondary',size=18)
 
@@ -548,13 +548,13 @@ class Scene:
         self.header(4,'О проекте VORQELI','Локальное приложение для управления сетевыми компонентами Windows')
         self.rr((344,242,1490,489),'surface2','edge',16)
         self.txt(405,288,'VORQELI CONNECT',42,'text',True)
-        self.txt(405,357,'WinWS · Telegram MTProto · GeoHide + Flowseal HOSTS',21,'muted')
+        self.txt(405,357,'Flowseal WinWS + tg-ws-proxy · Windows 10/11',21,'muted')
         self.pill((1210,266,1450,313),'v'+VERSION,'cyan')
         self.txt(406,427,'Исходный код и информация о лицензиях доступны в GitHub',16,'muted')
         self.txt(364,510,'Сетевые компоненты',25,'text',True)
-        for i,(title,key,details) in enumerate((('WinWS / DPI','dpi','Стратегии ALT1–ALT13'),('Telegram','telegram','MTProto локально'),('GeoHide + Flowseal','dns','Управляемый HOSTS'))):
-            left=344+i*382
-            self.card((left,559,left+364,777),title,details)
+        for i,(title,key,details) in enumerate((('WinWS / DPI','dpi','Стратегии ALT1–ALT13'),('Telegram','telegram','Локальный MTProto'))):
+            left=344+i*573
+            self.card((left,559,left+560,777),title,details)
             active=getattr(self.report,key,'off')=='on'
             self.circle(left+39,709,10,'green' if active else 'dim')
             self.txt(left+64,693,'Запущен' if active else 'Не запущен',17,'green' if active else 'muted',True)
@@ -563,26 +563,31 @@ class Scene:
         self.button((1095,808,1483,899),'Диагностика сети',lambda:self.app._page('Диагностика'),kind='secondary',size=19)
 
     def settings_page(self):
-        self.header(5,'Настройки','Запуск, поведение приложения и используемые компоненты')
+        self.header(5,'Настройки','Управление Windows и двумя сетевыми компонентами')
         rows=[
             (('Автозапуск с Windows','Запускать при входе в систему','launch_at_startup'),
-             ('DPI / WinWS','Сетевой модуль обхода','connect_dpi')),
-            (('Восстановление режима','Включать ранее выбранный режим','restore_last_mode'),
-             ('Telegram MTProto','Локальный прокси','connect_telegram')),
-            (('Сворачивать в трей','Продолжать работу при закрытии окна','minimize_to_tray'),
-             ('GeoHide + Flowseal HOSTS','Управляемый HOSTS-блок','connect_dns')),
-            (('Запуск от администратора','Запрашивать UAC при запуске','admin_on_launch'),None)
+             ('WinWS / DPI','Flowseal zapret · профили ALT','connect_dpi')),
+            (('Восстановление режима','Сохранять выбор включения между запусками','restore_last_mode'),
+             ('Telegram MTProto','Flowseal tg-ws-proxy · локальный прокси','connect_telegram')),
+            (('Сворачивать в трей','Оставлять соединение при закрытии окна','minimize_to_tray'),None),
+            (('Запуск от администратора','Запрашивать UAC для WinWS','admin_on_launch'),None),
         ]
-        self.card((344,238,939,751),'ОБЩИЕ','Параметры поведения Windows')
-        self.card((954,238,1490,751),'КОМПОНЕНТЫ','Управление сетевыми модулями')
+        self.card((344,238,939,751),'ПРИЛОЖЕНИЕ','Поведение и автозапуск Windows')
+        self.card((954,238,1490,751),'КОМПОНЕНТЫ','Только WinWS и tg-ws-proxy')
         for i,(left,right) in enumerate(rows):
             y=348+i*94
             self._setting(363,y,920,left)
             if right:self._setting(974,y,1470,right)
-        self.rr((344,772,1490,924),'surface2','edge',16)
-        self.txt(378,799,'Сеть и стратегии DPI',28,'text',True)
-        self.txt(379,847,'AUTO ALT1–ALT13 · Game Filter · IPSet · HOSTS',18,'muted')
-        self.button((1200,801,1464,890),'ОТКРЫТЬ  →',lambda:self.app._page('Сеть и стратегии'),size=20)
+        self.rr((976,553,1468,722),'surface2','edge',16)
+        self.txt(1001,581,'Без изменения DNS / HOSTS',20,'text',True)
+        self.txt(1001,632,'Новые подключения не применяют системные',
+                 15,'muted')
+        self.txt(1001,655,'правила GeoHide или DNS адаптеров.',15,'muted')
+        self.rr((344,772,1490,924),'surface2','edge',19)
+        self.txt(378,799,'Стратегии подключения',28,'text',True)
+        self.txt(379,847,'AUTO ALT1–ALT13 · ручные профили · Game Filter · IPSet',18,'muted')
+        self.button((1200,801,1464,890),'НАСТРОИТЬ  →',
+                    lambda:self.app._page('Сеть и стратегии'),size=19)
 
     def _setting(self,x,y,right,setting):
         name,desc,key=setting
@@ -606,37 +611,47 @@ class Scene:
             self.cv.tag_bind(tag,'<Leave>',lambda e,s=shape,c=fill:self._hover(s,C[c]))
 
     def network(self):
-        self.header(6,'Сеть и стратегии','Профили WinWS, объединённый HOSTS и восстановление')
-        self.card((344,242,995,717),'Стратегии DPI','Переключение требует переподключения')
+        self.header(6,'WinWS и Telegram','Только два движка Flowseal. Без GeoHide, DNS и HOSTS.')
+        self.card((344,242,995,717),'WinWS / DPI','Автовыбор или фиксированный профиль')
         mode=str(self.settings.dpi_mode)
-        self.button((780,314,966,368),'АВТО 1–13',lambda:self.app._set_dpi_mode('alt_auto'),kind='primary' if mode=='alt_auto' else 'secondary',size=16)
-        self.txt(369,379,'РУЧНОЙ ВЫБОР',15,'muted',True)
+        self.button((780,314,966,368),'АВТО 1–13',
+                    lambda:self.app._set_dpi_mode('alt_auto'),
+                    kind='primary' if mode=='alt_auto' else 'secondary',size=16)
+        self.txt(369,379,'ВЫБОР ПРОФИЛЯ',15,'muted',True)
         for i,m in enumerate(ALT_MODES):
             row,col=divmod(i,7)
             x=370+col*87; y=416+row*75
-            self.button((x,y,x+79,y+58),m.upper(),lambda mm=m:self.app._set_dpi_mode(mm),kind='primary' if m==mode else 'secondary',size=15)
-        for i,m in enumerate(('fake','multisplit')):
-            x=370+i*212
-            self.button((x,570,x+202,624),m.upper(),
+            self.button((x,y,x+79,y+58),m.upper(),
                         lambda mm=m:self.app._set_dpi_mode(mm),
                         kind='primary' if m==mode else 'secondary',size=15)
-        self.txt(566,379,'Выбрано: '+('АВТО 1–13' if mode=='alt_auto' else mode.upper()),13,'cyan',True,width=420)
-        self.button((370,643,690,700),'ДРУГИЕ ПРОФИЛИ',lambda:self.app._show_extra_profiles(),kind='secondary',size=15)
-        self.button((705,643,968,700),'GAME FILTER',lambda:self.app._show_game_filter_settings(),kind='secondary',size=15)
-        self.card((1010,242,1490,717),'GeoHide + Flowseal','HOSTS-only · DNS адаптеров не изменяется')
-        self.txt(1035,384,'HOSTS / RU',17,'muted',True)
-        self.txt(1035,443,'GeoHide + Flowseal',21,'cyan',True)
-        self.txt(1035,496,'Записи применяются вместе по кнопке «Подключить».',16,'muted',width=423)
-        self.txt(1035,546,'DNS и DoH Windows не переключаются.',16,'muted',width=423)
-        self.button((1035,657,1464,706),'IPSET / ОБНОВЛЕНИЯ',lambda:self.app._show_flowseal_extra_settings(),kind='secondary',size=15)
-        dns=getattr(self.report,'dns','off')
-        self.txt(1035,617,'HOSTS: '+('применён' if dns=='on' else 'ошибка' if dns=='error' else 'не запущен'),18,'green' if dns=='on' else 'red' if dns=='error' else 'muted',True)
-        self.txt(365,743,'Сетевые инструменты',24,'text',True)
-        for i,(label,cb) in enumerate((('Проверка',lambda:self.app._page('Диагностика')),('DNS / HOSTS',self.app._show_dns_audit),('Правила HOSTS',self.app._show_hosts_manager),('Настройки',lambda:self.app._page('Настройки')))):
+        self.txt(370,570,'Режим: '+('АВТО ALT1–ALT13' if mode=='alt_auto' else mode.upper()),
+                 15,'cyan',True,width=570)
+        self.button((370,643,690,700),'ДРУГИЕ ПРОФИЛИ',
+                    lambda:self.app._show_extra_profiles(),kind='secondary',size=15)
+        self.button((705,643,968,700),'GAME FILTER',
+                    lambda:self.app._show_game_filter_settings(),kind='secondary',size=15)
+        self.card((1010,242,1490,717),'TG-WS-PROXY','Локальный Telegram MTProto')
+        self.txt(1036,361,'TELEGRAM',15,'dim',True)
+        self.txt(1035,416,'Один локальный прокси.',25,'text',True)
+        self.txt(1035,475,'Нет системного DNS, HOSTS и',16,'muted')
+        self.txt(1035,503,'сторонних сетевых настроек.',16,'muted')
+        t_on=getattr(self.report,'telegram','off')=='on'
+        self.circle(1043,571,8,'green' if t_on else 'dim')
+        self.txt(1064,559,'РАБОТАЕТ' if t_on else 'ОЖИДАЕТ',16,
+                 'green' if t_on else 'muted',True)
+        self.button((1035,649,1463,706),'ОТКРЫТЬ В TELEGRAM  ↗',
+                    self.app._open_telegram_proxy,kind='secondary',size=15)
+        self.txt(365,744,'Дополнительные действия',24,'text',True)
+        for i,(label,cb) in enumerate((
+            ('Диагностика',lambda:self.app._page('Диагностика')),
+            ('IPSET / ОБНОВЛЕНИЯ',self.app._show_flowseal_extra_settings),
+            ('Журналы',self.app._show_engine_logs),
+            ('Настройки',lambda:self.app._page('Настройки')))):
             x=345+i*287
-            self.button((x,796,x+274,864),label,cb,kind='secondary',size=17)
-        self.button((349,877,698,936),'ВОССТАНАВЛИВАЕМ…' if getattr(self.app,'_dns_restore_busy',False) else 'ВОССТАНОВИТЬ DNS',self.app._restore_dns,kind='secondary',size=17,enabled=not getattr(self.app,'_dns_restore_busy',False) and not getattr(self.app,'running_job',False) and not getattr(self.app,'_disconnecting',False))
-        self.button((707,877,1071,936),'HOSTS / ПРАВИЛА',self.app._show_hosts_manager,kind='secondary',size=17)
+            self.button((x,796,x+274,866),label,cb,kind='secondary',size=17)
+        self.rr((344,889,1490,939),'surface2','edge',13)
+        self.txt(365,900,'WinWS: HTTPS-проба не гарантирует обход ограничений. Доступность сервисов проверяйте отдельно.',
+                 15,'muted',width=1070)
 
 
 def draw(app):
