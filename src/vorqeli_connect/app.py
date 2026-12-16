@@ -1330,18 +1330,18 @@ class ConnectApp(tk.Tk):
             messagebox.showwarning('Telegram','Сначала подключите Telegram-прокси',parent=self)
 
     def _toggle_setting(self,key):
-        if key == 'connect_dns':
-            # Compatibility method may be invoked by old shortcuts/extensions.
-            # Never allow the removed GeoHide engine to be re-enabled.
-            self.settings.connect_dns = False
-            self.detail = 'GeoHide удалён из подключения. Доступны только WinWS и Telegram.'
-            self._draw()
-            return
         # Component selection is a next-connect setting. Never let the UI
         # report new desired modules while the old processes are still alive.
         if (key in ('connect_dpi', 'connect_telegram', 'connect_dns') and
                 (self.settings.desired_enabled or self.running_job)):
             self.detail = 'Сначала отключите VORQELI, чтобы изменить состав компонентов.'
+            self._draw()
+            return
+        if key == 'connect_dns':
+            # Compatibility method may be invoked by old shortcuts/extensions.
+            # Never allow the removed GeoHide engine to be re-enabled.
+            self.settings.connect_dns = False
+            self.detail = 'GeoHide удалён из подключения. Доступны только WinWS и Telegram.'
             self._draw()
             return
         previous=getattr(self.settings,key)
