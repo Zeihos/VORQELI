@@ -34,7 +34,6 @@ def create_report(settings: Settings, *, is_windows: bool, admin: bool,
         'modules_selected': {
             'dpi': bool(settings.connect_dpi),
             'telegram': bool(settings.connect_telegram),
-            'geohide_dns': bool(settings.connect_dns),
         },
         'components_available': {
             'dpi_files': bool(dpi_available),
@@ -42,7 +41,6 @@ def create_report(settings: Settings, *, is_windows: bool, admin: bool,
             'tray_library': bool(tray_available),
         },
         'dns_recovery_pending': bool(dns_backup_present),
-        'geohide_transport': settings.dns_mode if settings.dns_mode in ('plain', 'doh') else 'unknown',
         'doh_recovery_pending': bool(doh_recovery_pending),
         'dpi_integrity': dpi_integrity,
         'startup_preference': bool(settings.launch_at_startup),
@@ -61,7 +59,7 @@ def startup_registration() -> str:
 
 
 def collect_report(settings: Settings | None = None) -> dict:
-    from .assets_manager import engine_cache_root, engine_integrity
+    from .assets_manager import engine_cache_root, engine_integrity, ZAPRET_TAG
     from .startup import is_admin
     from .geohide import STATE_FILE
     from .geohide_doh import DOH_STATE_FILE
@@ -69,7 +67,7 @@ def collect_report(settings: Settings | None = None) -> dict:
     from .config import off_intent_path
     if settings is None:
         settings = load_settings()
-    root = engine_cache_root() / 'zapret-1.10.3'
+    root = engine_cache_root() / ('zapret-' + ZAPRET_TAG)
     return create_report(
         settings,
         is_windows=os.name == 'nt',
