@@ -1,5 +1,5 @@
 {
-  "file_count": 230,
+  "file_count": 231,
   "files": {
     ".gitattributes": {
       "bytes": 99,
@@ -26,8 +26,8 @@
       "sha256": "80155b2bc21b6fd85ceb86836bbb73632f12e15f299fa7bc93c55fc1cd34a6f3"
     },
     "README.md": {
-      "bytes": 11122,
-      "sha256": "77a719cdb077e949b54f9946099f7dc1d251ba36c17e8fa9f4b99c685e4002cd"
+      "bytes": 10999,
+      "sha256": "666dc58b61eecc879b5b60fb57618f97a975011b4abb383e1fc135aa0db70b84"
     },
     "assets/Flowseal-zapret-1.10.3-LICENSE.txt": {
       "bytes": 2105,
@@ -62,8 +62,8 @@
       "sha256": "503bbebe274e39b9c9272f6307b1a2e011a095b288a1115a1dc80381a5290926"
     },
     "docs/DESIGN_SYSTEM.md": {
-      "bytes": 4791,
-      "sha256": "0e373687ace4c67c65043baa53d322b3d85dbd156367ce709fb83ce48d5eb646"
+      "bytes": 4380,
+      "sha256": "d22434167e8164c4c87618d295a6d16186c49442fb030bf6fce740f0afca1977"
     },
     "docs/FLOWSEAL_ALT_AND_HOSTS_V35.md": {
       "bytes": 5214,
@@ -134,8 +134,8 @@
       "sha256": "a602382826546e8062d73309bd9a9035afdcb6cc70c279bde87773303b246bb1"
     },
     "docs/QUICK_START.md": {
-      "bytes": 6564,
-      "sha256": "bb5ea16d534074af64690c9777a252d890aa4d80916755321df3eaebff73e903"
+      "bytes": 3855,
+      "sha256": "f0bd6cb3ad05945f2ca73411f4e696e7049209a8b233dec8bef60453aeee37e7"
     },
     "docs/RC40_SAFETY_GATE.md": {
       "bytes": 4161,
@@ -326,8 +326,8 @@
       "sha256": "0ba4c6fe1dc77ad5e595e96efde4d7e256b1dabbfba543be7258dfa4fb2c62c8"
     },
     "src/vorqeli_connect/app.py": {
-      "bytes": 103565,
-      "sha256": "10dd7d4b61528535bedff8c746fd50e43e5c8ead5b0246ce01dabed0dbd811bc"
+      "bytes": 106664,
+      "sha256": "b26674899ee1892739e126e406cc08b329c968a9e629b34baba4b035df358cd1"
     },
     "src/vorqeli_connect/assets_manager.py": {
       "bytes": 11677,
@@ -338,16 +338,16 @@
       "sha256": "9c5e89747f003cad0b5b6478f7cc0033806f0457a6b006c4e8e11d50a80aa209"
     },
     "src/vorqeli_connect/config.py": {
-      "bytes": 11298,
-      "sha256": "abb53361fe71e79436813b2358f5475b927b96173b03cc5737e85e205d9663b5"
+      "bytes": 11756,
+      "sha256": "d4a8d06e6d45147c44eeb6c4f7a4b78e9b9128eb45c1931032d6560bb8e3c0a3"
     },
     "src/vorqeli_connect/diagnostics.py": {
       "bytes": 2315,
       "sha256": "71abad0be087fe9087aa662ab714f979411bbca255ec693da29f38d423950d7b"
     },
     "src/vorqeli_connect/doctor.py": {
-      "bytes": 4585,
-      "sha256": "785bd1df7211834f9a3a50467b047052a6c3fdd95c165d1d8ce61d858cf68c27"
+      "bytes": 4601,
+      "sha256": "b4b3f6473aeffb52ffcace96f8edf3f371d6d37bd7913f03302113af1e81c913"
     },
     "src/vorqeli_connect/engine_adapters.py": {
       "bytes": 6032,
@@ -406,8 +406,8 @@
       "sha256": "eeb93e199db16518575cda5ab159857c252b82a40e2e332720e9d651a286add9"
     },
     "src/vorqeli_connect/native_ui.py": {
-      "bytes": 37396,
-      "sha256": "2d0a2d9cef0a0e69b919e96393847fa3fc07f519eb0c5241a5e629199585bc11"
+      "bytes": 42523,
+      "sha256": "5eedcea774e0d16d3d0755ab7922abe0b75bdedb2a4ab7da03e16cf70d785466"
     },
     "src/vorqeli_connect/network_audit.py": {
       "bytes": 15192,
@@ -539,15 +539,15 @@
     },
     "src/vorqeli_connect/ui_copy.py": {
       "bytes": 1566,
-      "sha256": "35f1c65b53e7dd7813d2fb54c710d7f0fb526d29b73eabe1d216305e61aed984"
+      "sha256": "0afe65067d7d520cf4afb3171389974b9cb9d42973c156b7fc6697fd5f94ff1d"
     },
     "src/vorqeli_connect/ui_navigation.py": {
       "bytes": 1506,
       "sha256": "a0cb34a8d3c499665bddfd4aed5323a06f4fe41480bccf8e7cd8da107cea1eef"
     },
     "src/vorqeli_connect/unified.py": {
-      "bytes": 18730,
-      "sha256": "a83f52af53d28a8ac67ff7a787803c2b68a3daf4cdf9bf2ece301250c6889e4e"
+      "bytes": 19032,
+      "sha256": "60495384f9d76e4b2e62f39cca8adf80b47a94a56bc8a755d3b92eb77d75ff66"
     },
     "src/vorqeli_connect/uninstall_safety.py": {
       "bytes": 5730,
@@ -590,8 +590,8 @@
       "sha256": "3251a674849d17e933d6bc4e2e214097381d87b785fffe4acc87ae568a4a6900"
     },
     "tests/test_dns_restore_ui_v406.py": {
-      "bytes": 3782,
-      "sha256": "4a640d4828801bcdc2395af51558f6e193409e106543b20231161a03ee6982f8"
+      "bytes": 3787,
+      "sha256": "d6d1ea26cfb1535650d4177cfd9872cc36af34361e18a18182d8719ff9910a95"
     },
     "tests/test_engine_adapters.py": {
       "bytes": 3873,
@@ -614,8 +614,8 @@
       "sha256": "7025a431e32c93e19f711fc8d870fff3e617d4bc2c7db6118637473a5aef85f5"
     },
     "tests/test_geohide_doh_v27.py": {
-      "bytes": 14049,
-      "sha256": "886671b46faf73787743638998bae44419ef66675b53f699945cb14c2821db08"
+      "bytes": 14111,
+      "sha256": "c4064ec5b390b68a221450ac1e73526130e051061c495c4c3c8e8d7d00d2a700"
     },
     "tests/test_geohide_official_hosts_v391.py": {
       "bytes": 4638,
@@ -670,20 +670,20 @@
       "sha256": "8bc9fab370306100c5b309b6024c8b8cd03a4480c3a191039eff27054378fb4d"
     },
     "tests/test_native_ui_v401.py": {
-      "bytes": 9670,
-      "sha256": "8cd94217a2d074f6aadf248caae9730fe0a4008326031e06dfb2d9e40cdf71dc"
+      "bytes": 9759,
+      "sha256": "dca60b91d07ed14343c75c853910199b537b7a968e019e419eaff8be18ff11cf"
     },
     "tests/test_native_ui_v402.py": {
-      "bytes": 3934,
-      "sha256": "152412e8214e0306deab389e8d87ab0b3657bfd2864b66abab36a57a65bfb29c"
+      "bytes": 3990,
+      "sha256": "7c3a018c3684a1aa5a908ae4392f39e1afcc16552c8cea52a8454314bb17bc33"
     },
     "tests/test_native_ui_v403.py": {
-      "bytes": 3030,
-      "sha256": "01e4b8ab185d42ab6c44dd2406297c465e408ff7466dcb3d2a98edf4d6e9bda9"
+      "bytes": 3018,
+      "sha256": "3489e426ca5a6835c5a307979f7052e299ec43bfd4c58403057fec96d215aa79"
     },
     "tests/test_native_ui_v404.py": {
-      "bytes": 5369,
-      "sha256": "d819b58accceba32cbc9e4854c5a36238e4c9ac2632c4e8c324c93a67032b655"
+      "bytes": 5567,
+      "sha256": "22ba1f99c80126e18b9083bc923001aee252832a6a98e762aacdad848ec9e328"
     },
     "tests/test_native_ui_v405.py": {
       "bytes": 3563,
@@ -699,7 +699,7 @@
     },
     "tests/test_obsidian_ui_v410.py": {
       "bytes": 3221,
-      "sha256": "cddbca1423f2cf1d21d9d89a9bd450d69966351fc244057ed21c1ab92be42c49"
+      "sha256": "12d64c5a93b2616606a57e37a0e6550c554d1e256aa1931ca4452f28ddcdbbf8"
     },
     "tests/test_off_intent_v33.py": {
       "bytes": 5100,
@@ -818,8 +818,8 @@
       "sha256": "4bedfbfa7fd30c188cfcfad3772bd25e349b0573628010ea9b8295e7bd3e1092"
     },
     "tests/test_unified.py": {
-      "bytes": 15448,
-      "sha256": "d8a4dd8e644578838f8dafc60b80844f2eed4a01b163ced6bf58b2163d5f5a9b"
+      "bytes": 15571,
+      "sha256": "2b87c1f5a18fad26ce8b6e6f54546bd9910289f765faeae8e7c9bbb65f202d22"
     },
     "tests/test_uninstall_safety_v22.py": {
       "bytes": 4166,
@@ -851,7 +851,7 @@
     },
     "tests/test_native_ui_premium_dark_2026.py": {
       "bytes": 2632,
-      "sha256": "440b7a0d709a8895f565a570af418de3a0d8a91135740c6490b31c75079ee47d"
+      "sha256": "25392459ae0afbfbf00a861cd381cb57498e06d736dfe614e1870ff9e44cdd51"
     },
     "docs/PREMIUM_DARK_2026.md": {
       "bytes": 1052,
@@ -898,8 +898,8 @@
       "sha256": "d97db31d0343e5d4d6f0850d131b435982b097cf757879e8d5fcb8551914daea"
     },
     "tests/test_hosts_connection.py": {
-      "bytes": 6707,
-      "sha256": "59d8e34b1caa07b975b9e21527f05c2352e44aa27a8fc21a74d7999bb1c1fc9e"
+      "bytes": 6876,
+      "sha256": "b3cafde814acd8ca1a34595fa978b6ee441320a3af018931484179b0aceabc52"
     },
     "tests/test_flowseal_service.py": {
       "bytes": 3127,
@@ -920,6 +920,10 @@
     "scripts/verify_official_flowseal_profiles.py": {
       "bytes": 2036,
       "sha256": "bcb4b9ced59ebc56846d8a96206fb36d034a9279c4d2b0dad7948880ca0b056f"
+    },
+    "tests/test_two_engine_redesign.py": {
+      "bytes": 6856,
+      "sha256": "a40734c0ccab98703e950a573fd751b9f7a50b0792d057a8a239390faabd4e90"
     }
   },
   "version": "0.41.0"

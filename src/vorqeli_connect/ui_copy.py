@@ -29,4 +29,4 @@ def connection_disclaimer(state: str) -> str:
         return 'Некоторые компоненты недоступны. Подробности — в диагностике.'
     if state == 'error':
         return 'Проверьте журналы компонентов и настройки системы.'
-    return 'DPI, Telegram и DNS управляются одной кнопкой.'
+    return 'WinWS и tg-ws-proxy управляются одной кнопкой.'

@@ -1,4 +1,4 @@
-"""Single-action connect/disconnect for DPI, Telegram and optional GeoHide DNS.
+"""Single-action WinWS + Telegram connection with legacy cleanup support.
 
 No background global process killing. All engine processes are owned by VORQELI.
 Desired connection state is persisted separately from observed runtime health.
@@ -47,6 +47,11 @@ class UnifiedController:
         # New connections use reversible HOSTS only. Preserve injectable test
         # callbacks and the legacy DNS restoration feature separately.
         self._hosts_mode = dns_on is enable_dns and dns_off is restore_dns
+        if self._hosts_mode:
+            # Production connection always uses exactly the two Flowseal
+            # processes. Legacy HOSTS/DNS cleanup remains separately available,
+            # but even a manually constructed old Settings cannot re-enable it.
+            self.settings.connect_dns = False
         self.dns_on = enable_hosts_only if self._hosts_mode else dns_on
         self.dns_off = restore_hosts_only if self._hosts_mode else dns_off
         self.startup = startup

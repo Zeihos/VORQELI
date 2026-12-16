@@ -59,7 +59,7 @@ def test_error_is_not_reported_as_disconnected(monkeypatch):
     app.controller.status=lambda:NS(overall='error',dpi='error',telegram='error',dns='error')
     ui.draw(app)
     assert 'Ошибка подключения' in texts
-    assert 'ОШИБКА МОДУЛЕЙ' in texts
+    assert 'ОШИБКА' in texts
     assert 'Обход отключён' not in texts
 
 
@@ -70,7 +70,7 @@ def test_connected_state_does_not_claim_network_access(monkeypatch):
     app.controller.status=lambda:NS(overall='connected',dpi='on',telegram='on',dns='on')
     ui.draw(app)
     assert 'Модули запущены' in texts
-    assert any('не проверка доступа к сайтам' in t for t in texts)
+    assert any('не обещает доступность сайтов' in t for t in texts)
     assert 'Обход активен' not in texts
 
 

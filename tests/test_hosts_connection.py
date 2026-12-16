@@ -70,11 +70,13 @@ def test_unified_default_uses_hosts_only_instead_of_adapter_dns(tmp_path, monkey
     setting = Settings(connect_dpi=False, connect_telegram=False,
                        connect_dns=True, launch_at_startup=False)
     controller = unified.UnifiedController(setting)
-    assert controller.connect().overall == 'connected'
-    assert called == ['hosts']
-    assert controller.runtime_health().dns == 'on'
+    # Legacy connect_dns=True cannot re-enable HOSTS in the modern app.
+    result = controller.connect()
+    assert setting.connect_dns is False
+    assert result.dns == 'off'
+    assert called == []
     assert controller.disconnect().overall == 'off'
-    assert called == ['hosts', 'remove']
+    assert called == []
 
 
 def test_old_adapter_backup_blocks_new_host_activation(tmp_path, monkeypatch):
@@ -87,8 +89,10 @@ def test_old_adapter_backup_blocks_new_host_activation(tmp_path, monkeypatch):
                        connect_dns=True, launch_at_startup=False)
     controller = unified.UnifiedController(setting)
     result = controller.connect()
-    assert result.dns == 'error'
-    assert 'восстановите DNS' in result.detail
+    assert setting.connect_dns is False
+    assert result.dns == 'off'
+    assert 'восстановите DNS' not in result.detail
+    assert backup.is_file()  # Legacy journal still requires explicit recovery.
 
 
 def test_offline_reconnect_keeps_verified_overlay(tmp_path):

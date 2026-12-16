@@ -206,9 +206,9 @@ class ConnectApp(tk.Tk):
         def configure():
             try:
                 mode = configure_startup(True)
-                if mode == 'registry' and (self.settings.connect_dpi or self.settings.connect_dns):
+                if mode == 'registry' and self.settings.connect_dpi:
                     self.events.put(('progress',
-                        'Автозапуск включён. Для DPI/GeoHide при следующем входе могут понадобиться права администратора.'))
+                        'Автозапуск включён. Для WinWS при следующем входе могут понадобиться права администратора.'))
             except Exception as exc:
                 self.events.put(('progress',f'Не удалось настроить автозапуск: {exc}'))
         threading.Thread(target=configure,daemon=True,name='StartupRegistration').start()
@@ -218,9 +218,9 @@ class ConnectApp(tk.Tk):
         save_settings(self.settings)
         messagebox.showinfo('VORQELI Connect',
             'Первое подключение может загрузить официальный DPI-пакет Flowseal (проверяется SHA-256).\n\n'
-            'Для WinDivert и изменения Windows HOSTS потребуются права администратора (UAC).\n'
-            'При включённом автозапуске программа создаст задачу Windows, чтобы затем работать из трея.\n\n'
-            'GeoHide + Flowseal используют управляемый HOSTS. При отключении удаляется только собственный проверенный блок.',parent=self)
+            'Для WinWS / WinDivert потребуются права администратора (UAC).\n'
+            'TG-WS-PROXY использует локальный MTProto-порт и не изменяет системный DNS.\n\n'
+            'Ранее применённые HOSTS или GeoHide можно восстановить в разделе настроек, если остались их журналы.',parent=self)
 
     def _launch_tray(self):
         try:
@@ -1337,6 +1337,13 @@ class ConnectApp(tk.Tk):
             self.detail = 'Сначала отключите VORQELI, чтобы изменить состав компонентов.'
             self._draw()
             return
+        if key == 'connect_dns':
+            # Compatibility method may be invoked by old shortcuts/extensions.
+            # Never allow the removed GeoHide engine to be re-enabled.
+            self.settings.connect_dns = False
+            self.detail = 'GeoHide удалён из подключения. Доступны только WinWS и Telegram.'
+            self._draw()
+            return
         previous=getattr(self.settings,key)
         target=not previous
         setattr(self.settings,key,target)
@@ -1438,7 +1445,7 @@ class ConnectApp(tk.Tk):
                 messagebox.showwarning(
                     'Права администратора',
                     self.detail + ' Запустите приложение от администратора или '
-                    'отключите WinWS и HOSTS.', parent=self)
+                    'отключите WinWS в настройках.', parent=self)
                 self._draw()
             return
         if not automatic:
@@ -1491,6 +1498,49 @@ class ConnectApp(tk.Tk):
             self.events.put(('error',str(exc)))
         finally:
             self.events.put(('idle','disconnect'))
+
+    def _restore_legacy_hosts(self):
+        """Explicit cleanup of verified legacy HOSTS overlays; never install new ones."""
+        if (self._quitting or self.running_job or self._disconnecting
+                or self.settings.desired_enabled):
+            messagebox.showwarning('Старые HOSTS', 'Сначала отключите VORQELI.', parent=self)
+            return
+        if os.name == 'nt' and not is_admin():
+            messagebox.showwarning('Старые HOSTS', 'Нужны права администратора.', parent=self)
+            return
+        from .hosts_connection import HOSTS_JOURNAL, restore_hosts_only
+        from .geohide_uninstall_guard import inspect_pending
+        try:
+            pending = inspect_pending(hosts_path(), HOSTS_JOURNAL)
+        except (OSError, ValueError, RuntimeError) as exc:
+            messagebox.showerror('Старые HOSTS', 'Не удалось безопасно проверить HOSTS: ' + str(exc), parent=self)
+            return
+        if not pending['pending']:
+            messagebox.showinfo('Старые HOSTS', 'Управляемых правил прежних версий нет.', parent=self)
+            return
+        if not messagebox.askyesno(
+                'Восстановление HOSTS',
+                'Удалить только управляемые блоки VORQELI/GeoHide прошлых версий?\n'
+                'Ручные строки HOSTS будут сохранены.\n\n'
+                'Если блок изменён сторонней программой, восстановление остановится.',
+                parent=self):
+            return
+        try:
+            if pending['journal_present'] or pending['geohide_block']:
+                restore_hosts_only()
+            # GeoHide rollback may restore an older optional VORQELI block.
+            # Remove that only after the verified GeoHide restoration succeeds.
+            remove_optional_hosts(hosts_path())
+            remaining = inspect_pending(hosts_path(), HOSTS_JOURNAL)
+            if remaining['pending']:
+                raise RuntimeError('Остались управляемые записи; требуется ручная проверка.')
+        except (OSError, ValueError, RuntimeError) as exc:
+            self.detail = 'Не удалось восстановить старые HOSTS: ' + str(exc)
+            messagebox.showerror('Восстановление HOSTS', self.detail, parent=self)
+        else:
+            self.detail = 'Старые управляемые HOSTS удалены; ручные записи сохранены.'
+            messagebox.showinfo('Восстановление HOSTS', self.detail, parent=self)
+        self._draw()
 
     def _restore_dns(self):
         # Never race a connect/disconnect worker or start two PowerShell DNS

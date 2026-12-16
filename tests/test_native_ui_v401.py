@@ -178,9 +178,9 @@ def test_seven_setting_toggles_are_independent(monkeypatch):
     monkeypatch.setattr(ui.Scene,'logo',lambda *args:True)
     app=FakeApp();app.selected_page='Настройки'
     ui.draw(app)
-    assert len([key for key in app.canvas.tags if key[0].startswith('opt_') and key[1]=='<Button-1>'])==7
+    assert len([key for key in app.canvas.tags if key[0].startswith('opt_') and key[1]=='<Button-1>'])==6
     original=vars(app.settings).copy()
-    for key in ('launch_at_startup','connect_dpi','connect_telegram','connect_dns'):
+    for key in ('launch_at_startup','connect_dpi','connect_telegram'):
         app.canvas.tags[('opt_'+key,'<Button-1>')](NS())
         assert getattr(app.settings,key)!=original[key]
 
@@ -213,8 +213,10 @@ def test_all_main_actions_are_real_callbacks(monkeypatch):
     app=FakeApp();app.selected_page='Главная'
     ui.draw(app)
     labels=[z for _,_,z in app._controls]
-    for required in ('ПОДКЛЮЧИТЬ','Диагностика   ›','История событий   ›','Настройки сети   ›'):
+    for required in ('ПОДКЛЮЧИТЬ','Проверить сервисы  ↗',
+                     'История соединений  ↗','Настроить стратегии  ↗'):
         assert required in labels
+    assert not any('GeoHide' in text for text in labels)
 
 
 def test_no_automatic_external_calls_on_app_draw(monkeypatch):

@@ -25,7 +25,8 @@ def test_busy_diagnostics_are_disabled_and_cannot_enqueue_jobs():
     assert 'ПРОВЕРИТЬ ВСЁ' not in labels
     assert 'ПРОВЕРИТЬ' not in labels
     assert 'ВЫПОЛНЯЕТСЯ…' not in labels
-    assert 'DNS / HOSTS' in labels   # read-only inspection still available
+    assert 'ЖУРНАЛЫ' in labels  # local inspection still available
+    assert 'DNS / HOSTS' not in labels  # removed feature
     assert not app.actions
 
 

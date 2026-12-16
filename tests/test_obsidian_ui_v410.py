@@ -9,7 +9,7 @@ from test_native_ui_v401 import FakeApp
 
 
 def test_2026_palette_uses_violet_on_neutral_dark_surfaces():
-    assert ui.C['bg'] == '#0C0A12'
+    assert ui.C['bg'] == '#0B0C0F'
     assert ui.C['sidebar'] != ui.C['surface']
     assert ui.C['blue'] != '#116BEC'
     assert all(len(ui.C[k]) == 7 and ui.C[k][0] == '#'

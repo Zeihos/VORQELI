@@ -212,7 +212,8 @@ def test_doctor_has_no_ips_or_server_url():
                       tray_available=True,telegram_available=False,dpi_available=False,
                       dns_backup_present=True,doh_recovery_pending=True)
     s=json.dumps(obj)
-    assert obj['geohide_transport']=='doh' and obj['doh_recovery_pending']
+    assert 'geohide_transport' not in obj and obj['doh_recovery_pending']
+    assert set(obj['modules_selected']) == {'dpi', 'telegram'}
     assert geohide.GEOHIDE_IPV4[0] not in s and geohide.DOH_TEMPLATE not in s
 
 

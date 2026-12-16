@@ -75,10 +75,11 @@ def test_runtime_health_reports_module_failure(monkeypatch,tmp_path):
                       connect_dns=True, launch_at_startup=False)
     c=unified.UnifiedController(settings)
     c.dpi._proc=type('P',(),{'poll':lambda self:None})()
-    # Real process is alive but GeoHide DNS is missing => partial connection.
+    # Legacy DNS is intentionally disabled even with a stale user preference.
     health=c.runtime_health()
-    assert health.overall=='partial'
-    assert health.dpi=='on' and health.dns=='error'
+    assert health.overall=='connected'
+    assert health.dpi=='on' and health.dns=='off'
+    assert settings.connect_dns is False
 
 def test_single_connect_starts_all_three_selected_components(monkeypatch, tmp_path):
     """One request must activate all selected modules without real networking."""
@@ -90,7 +91,7 @@ def test_single_connect_starts_all_three_selected_components(monkeypatch, tmp_pa
     monkeypatch.setattr(unified, 'port_is_free', lambda port: True)
     monkeypatch.setattr(unified, 'port_is_listening', lambda port: True)
     monkeypatch.setattr(unified.time, 'sleep', lambda seconds: None)
-    settings = Settings(dpi_mode='alt1', launch_at_startup=False)
+    settings = Settings(dpi_mode='alt1', connect_dns=True, launch_at_startup=False)
     applied = []
     controller = unified.UnifiedController(
         settings, assets=lambda **kwargs: tmp_path,
@@ -116,7 +117,7 @@ def test_connect_keeps_partial_status_if_dns_fails(monkeypatch, tmp_path):
     def failed_dns():
         raise RuntimeError('DNS adapter unavailable')
     controller = unified.UnifiedController(
-        Settings(dpi_mode='alt1', launch_at_startup=False),
+        Settings(dpi_mode='alt1', connect_dns=True, launch_at_startup=False),
         assets=lambda **kwargs: tmp_path, dns_on=failed_dns)
     controller.dpi = FakeEngine()
     controller.telegram = FakeEngine()
@@ -159,8 +160,9 @@ def test_cached_hosts_reconnect_reports_explicit_warning(monkeypatch, tmp_path):
                         connect_dns=True, launch_at_startup=False)
     controller = unified.UnifiedController(settings)
     result = controller.connect()
-    assert result.dns == 'on'
-    assert 'проверенного локального блока' in result.detail
+    assert result.dns == 'off'
+    assert settings.connect_dns is False
+    assert 'проверенного локального блока' not in result.detail
 
 
 def test_cancel_during_telegram_start_stops_previously_started_dpi(monkeypatch, tmp_path):
