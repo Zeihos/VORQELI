@@ -326,8 +326,8 @@
       "sha256": "0ba4c6fe1dc77ad5e595e96efde4d7e256b1dabbfba543be7258dfa4fb2c62c8"
     },
     "src/vorqeli_connect/app.py": {
-      "bytes": 103860,
-      "sha256": "3ebe096449997d6c17560fe83cee05757eee431373074a2ea02c611068ff3efc"
+      "bytes": 106664,
+      "sha256": "b26674899ee1892739e126e406cc08b329c968a9e629b34baba4b035df358cd1"
     },
     "src/vorqeli_connect/assets_manager.py": {
       "bytes": 11677,
@@ -406,8 +406,8 @@
       "sha256": "eeb93e199db16518575cda5ab159857c252b82a40e2e332720e9d651a286add9"
     },
     "src/vorqeli_connect/native_ui.py": {
-      "bytes": 41838,
-      "sha256": "e5bc7de18fa5047d68571900958c26f84a0dfad9decce25f7fb17a7cd5513689"
+      "bytes": 42523,
+      "sha256": "5eedcea774e0d16d3d0755ab7922abe0b75bdedb2a4ab7da03e16cf70d785466"
     },
     "src/vorqeli_connect/network_audit.py": {
       "bytes": 15192,
@@ -922,8 +922,8 @@
       "sha256": "bcb4b9ced59ebc56846d8a96206fb36d034a9279c4d2b0dad7948880ca0b056f"
     },
     "tests/test_two_engine_redesign.py": {
-      "bytes": 3280,
-      "sha256": "4d691914e7f41bb80fdeb6ed974dc8afa877053f7c608c40cbf7b87b583e6503"
+      "bytes": 6856,
+      "sha256": "a40734c0ccab98703e950a573fd751b9f7a50b0792d057a8a239390faabd4e90"
     }
   },
   "version": "0.41.0"
