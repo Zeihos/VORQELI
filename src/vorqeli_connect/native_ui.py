@@ -14,7 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox
-from PIL import Image, ImageTk
+from PIL import Image, ImageTk, ImageDraw, ImageFilter
 from typing import Callable
 
 from . import __version__ as VERSION
@@ -27,14 +27,14 @@ W, H = 1536, 1024
 MIN_READABLE_SCALE = 0.80  # smaller screens scroll; never shrink the UI to illegibility
 PAGES = ('Главная','Диагностика','История','О проекте','Настройки','Сеть и стратегии')
 SERVICE_NAMES = tuple(SERVICES)
-# Obsidian 2026: functional contrast, restrained violet accent and quiet surfaces.
-# Rendered from native Canvas primitives: no static screenshot under hitboxes.
+# Obsidian Glass / KNICE-style inspiration: monochrome translucent surfaces,
+# luminous neutral CTA, restrained lilac reflections, not Astra branding/assets.
 C = {
-    'bg':'#0C0A12', 'sidebar':'#111018', 'surface':'#191721',
-    'surface2':'#24202F', 'edge':'#302B3C', 'edgehi':'#8964D2',
-    'text':'#F7F5FA','muted':'#BFB6CE','dim':'#978CA9',
-    'cyan':'#D2B1FF','blue':'#543281','strong':'#7042BF',
-    'green':'#49D9A7','amber':'#FFCC83','red':'#F48FA6',
+    'bg':'#0B0C0F', 'sidebar':'#141518', 'surface':'#1C1D22',
+    'surface2':'#292B31', 'edge':'#3B3D45', 'edgehi':'#AAB1C1',
+    'text':'#F5F5F7','muted':'#C0C2CA','dim':'#858991',
+    'cyan':'#E3E3F0','blue':'#52545F','strong':'#E9EAEE',
+    'green':'#88D9B6','amber':'#F6CF93','red':'#F49BAA',
 }
 
 
@@ -105,6 +105,24 @@ def _scaled_icon(file: Path, pixels: int):
         return source.convert('RGBA').resize((pixels,pixels),Image.Resampling.LANCZOS)
 
 
+@lru_cache(maxsize=2)
+def _atmosphere() -> Image.Image:
+    """Subtle baked lighting at the logical resolution; never alters input state."""
+    img = Image.new('RGBA', (W, H), '#0B0C0F')
+    d = ImageDraw.Draw(img)
+    for y in range(H):
+        k = y / max(H - 1, 1)
+        shade = 13 + int(7 * (1-k))
+        d.line((0,y,W,y), fill=(shade, shade+1, shade+3, 255))
+    halo = Image.new('RGBA', (W,H), (0,0,0,0))
+    h = ImageDraw.Draw(halo)
+    h.ellipse((230,-350,1300,760), fill=(180,184,198,53))
+    h.ellipse((890,350,1770,1350), fill=(112,118,143,44))
+    h.ellipse((-390,150,470,1070), fill=(108,110,125,22))
+    halo = halo.filter(ImageFilter.GaussianBlur(145))
+    return Image.alpha_composite(img, halo).convert('RGB')
+
+
 class Scene:
     def __init__(self,app):
         self.app=app;self.cv=app.canvas
@@ -172,11 +190,11 @@ class Scene:
         self.count+=1
         name=f'control_{self.count}'
         fill='strong' if kind=='primary' else 'surface2' if kind=='secondary' else 'surface'
-        hover='#8D5AE0' if kind=='primary' else '#342C41'
+        hover='#FFFFFF' if kind=='primary' else '#353840'
         if not enabled:fill='#1E1B24'
         shape=self.rr(rect,fill, 'edgehi' if kind=='primary' and enabled else 'edge',radius=11,tags=(name,))
         x1,y1,x2,y2=rect
-        self.txt((x1+x2)/2,(y1+y2)/2,label,size,'text' if enabled else 'dim',True,anchor='center',width=x2-x1-15,tags=(name,))
+        self.txt((x1+x2)/2,(y1+y2)/2,label,size, '#15161B' if kind=='primary' and enabled else 'text' if enabled else 'dim',True,anchor='center',width=x2-x1-15,tags=(name,))
         if enabled:
             ix=self.app._register_control(self._rect_coords(rect),callback,str(label))
             self.cv.tag_bind(name,'<Button-1>',lambda e,n=ix:self.activate_mouse(n))
@@ -282,12 +300,18 @@ class Scene:
 
     def chrome(self):
         """Calm Windows desktop shell: one prominent accent, not a neon frame."""
-        self.cv.create_rectangle(0,0,*self.xy(W,H),fill=C['bg'],outline='')
-        self.rr((18,19,1518,1005),'bg','edge',16)
-        self.rr((21,21,312,1002),'sidebar','',13)
-        self.line(320,31,320,993,'edge')
-        self.txt(356,43,'VORQELI  /  CONNECT',16,'text',True)
-        self.txt(357,71,'Центр управления сетью',13,'dim')
+        # Cached atmospheric gradient: dim metallic glows without heavy animations.
+        backdrop = ImageTk.PhotoImage(_atmosphere().resize(
+            (self.content_width,self.content_height), Image.Resampling.BILINEAR),
+            master=self.app)
+        self.app._native_images.append(backdrop)
+        self.cv.create_image(0,0,image=backdrop,anchor='nw')
+        self.rr((18,19,1518,1005),'#121317','#42444C',25)
+        self.rr((21,21,312,1002),'sidebar','',23)
+        self.line(320,29,320,990,'edge')
+        self.txt(356,41,'VORQELI',17,'text',True)
+        self.txt(478,43,'/ CONNECT',14,'muted')
+        self.txt(356,73,'Твоя сеть. Под твоим контролем.',13,'dim')
         self.line(346,953,1490,953,'edge')
         self.txt(357,972,'VORQELI Connect · Только локальные данные',13,'dim')
         self.txt(1490,972,'Windows 10 / 11',13,'dim',anchor='ne')
@@ -327,9 +351,9 @@ class Scene:
         self.rr((35,842,298,976),'surface','edge',12)
         self.circle(61,869,6,clr)
         self.txt(80,854,'Модули запущены' if status=='connected' else 'Частично запущены' if status=='partial' else 'Ошибка соединения' if status=='error' else 'Готово к работе',15,'text',True,width=202)
-        self.txt(52,905,'WinWS  /  Telegram  /  HOSTS',13,'muted')
+        self.txt(52,905,'WINWS  /  TG-WS-PROXY',13,'muted')
         self.line(52,938,277,938,'edge')
-        self.txt(54,950,'v'+VERSION+' · Windows 10/11',12,'dim')
+        self.txt(54,950,'v'+VERSION+' · WINDOWS',12,'dim')
         from .frameless import begin_move,move,end_move
         def begin(e):
             xx=self.cv.canvasx(e.x)/self.sx; yy=self.cv.canvasy(e.y)/self.sy
