@@ -111,8 +111,8 @@ def _legacy_ui(monkeypatch, hosts_file, journal):
 def test_legacy_optional_hosts_cleaned_with_explicit_confirm_and_manual_lines_kept(tmp_path, monkeypatch):
     from vorqeli_connect.hosts_overlay import START, END
     hosts_file = tmp_path / 'hosts'
-    original = '127.0.0.1 localhost\\n9.9.9.9 custom.example.org\\n'
-    hosts_file.write_text(original + START + '\\n1.1.1.1 discord.com\\n' + END + '\\n', encoding='utf-8')
+    original = '127.0.0.1 localhost\n9.9.9.9 custom.example.org\n'
+    hosts_file.write_text(original + START + '\n1.1.1.1 discord.com\n' + END + '\n', encoding='utf-8')
     window, fake, dialogs = _legacy_ui(monkeypatch, hosts_file, tmp_path / 'missing-journal')
     monkeypatch.setattr(window.messagebox, 'askyesno', lambda *a, **kw: True)
     window.ConnectApp._restore_legacy_hosts(fake)
@@ -123,7 +123,7 @@ def test_legacy_optional_hosts_cleaned_with_explicit_confirm_and_manual_lines_ke
 def test_old_hosts_cleanup_requires_confirmation_and_off_state(tmp_path, monkeypatch):
     from vorqeli_connect.hosts_overlay import START, END
     hosts_file = tmp_path / 'hosts'
-    initial = '127.0.0.1 localhost\\n' + START + '\\n8.8.8.8 test.example.org\\n' + END + '\\n'
+    initial = '127.0.0.1 localhost\n' + START + '\n8.8.8.8 test.example.org\n' + END + '\n'
     hosts_file.write_text(initial, encoding='utf-8')
     window, fake, dialogs = _legacy_ui(monkeypatch, hosts_file, tmp_path / 'journal')
     monkeypatch.setattr(window.messagebox, 'askyesno', lambda *a, **kw: False)
@@ -139,13 +139,13 @@ def test_verified_legacy_geohide_rollback_works_offline(tmp_path, monkeypatch):
     from vorqeli_connect import geohide_hosts_feed as feed
     hosts_file = tmp_path / 'hosts'
     journal = tmp_path / 'geohide-journal.json'
-    original = '127.0.0.1 localhost\\n'
+    original = '127.0.0.1 localhost\n'
     hosts_file.write_text(original, encoding='utf-8')
-    sample = ('### geohide.ru: hosts file\\n'
-              '# Последнее обновление: 20.10.2026 04:56:02\\n'
-              '# Регион серверов: RU\\n'
-              '8.8.8.8 restore.example.org\\n'
-              '### geohide.ru: end hosts file\\n')
+    sample = ('### geohide.ru: hosts file\n'
+              '# Последнее обновление: 20.10.2026 04:56:02\n'
+              '# Регион серверов: RU\n'
+              '8.8.8.8 restore.example.org\n'
+              '### geohide.ru: end hosts file\n')
     feed.apply(hosts_file, feed.parse_official(sample, min_domains=1), journal)
     window, fake, dialogs = _legacy_ui(monkeypatch, hosts_file, journal)
     monkeypatch.setattr(window.messagebox, 'askyesno', lambda *a, **kw: True)
