@@ -648,8 +648,15 @@ class Scene:
             self.button((x,y,x+79,y+58),m.upper(),
                         lambda mm=m:self.app._set_dpi_mode(mm),
                         kind='primary' if m==mode else 'secondary',size=15)
-        self.txt(370,570,'Режим: '+('АВТО ALT1–ALT13' if mode=='alt_auto' else mode.upper()),
-                 15,'cyan',True,width=570)
+        # Keep both legacy direct modes reachable alongside the 13 official ALT
+        # presets. Do not silently remove a user's saved manual selection.
+        for i, legacy in enumerate(('fake','multisplit')):
+            x=370+i*207
+            self.button((x,562,x+197,621),legacy.upper(),
+                        lambda m=legacy:self.app._set_dpi_mode(m),
+                        kind='primary' if mode==legacy else 'secondary',size=15)
+        self.txt(787,580,'Выбрано: '+('AUTO ALT1–13' if mode=='alt_auto' else mode.upper()),
+                 14,'muted',True,width=170)
         self.button((370,643,690,700),'ДРУГИЕ ПРОФИЛИ',
                     lambda:self.app._show_extra_profiles(),kind='secondary',size=15)
         self.button((705,643,968,700),'GAME FILTER',
@@ -664,11 +671,11 @@ class Scene:
         self.txt(1064,559,'РАБОТАЕТ' if t_on else 'ОЖИДАЕТ',16,
                  'green' if t_on else 'muted',True)
         self.button((1035,649,1463,706),'ОТКРЫТЬ В TELEGRAM  ↗',
-                    self.app._open_telegram_proxy,kind='secondary',size=15)
+                    lambda:self.app._open_telegram_proxy(),kind='secondary',size=15)
         self.txt(365,744,'Дополнительные действия',24,'text',True)
         for i,(label,cb) in enumerate((
             ('Диагностика',lambda:self.app._page('Диагностика')),
-            ('IPSET / ОБНОВЛЕНИЯ',self.app._show_flowseal_extra_settings),
+            ('IPSET / ОБНОВЛЕНИЯ',lambda:self.app._show_flowseal_extra_settings()),
             ('Журналы',self.app._show_engine_logs),
             ('Настройки',lambda:self.app._page('Настройки')))):
             x=345+i*287
