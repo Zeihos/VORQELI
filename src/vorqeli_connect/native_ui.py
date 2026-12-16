@@ -301,11 +301,17 @@ class Scene:
     def chrome(self):
         """Calm Windows desktop shell: one prominent accent, not a neon frame."""
         # Cached atmospheric gradient: dim metallic glows without heavy animations.
-        backdrop = ImageTk.PhotoImage(_atmosphere().resize(
-            (self.content_width,self.content_height), Image.Resampling.BILINEAR),
-            master=self.app)
-        self.app._native_images.append(backdrop)
-        self.cv.create_image(0,0,image=backdrop,anchor='nw')
+        # Tk owns native PhotoImage handles. Headless Canvas harnesses used by
+        # CI must exercise all real controls without needing a Tk interpreter.
+        if isinstance(self.app, tk.Misc):
+            backdrop = ImageTk.PhotoImage(_atmosphere().resize(
+                (self.content_width,self.content_height), Image.Resampling.BILINEAR),
+                master=self.app)
+            self.app._native_images.append(backdrop)
+            self.cv.create_image(0,0,image=backdrop,anchor='nw')
+        else:
+            self.cv.create_rectangle(0,0,self.content_width,self.content_height,
+                                     fill=C['bg'],outline='')
         self.rr((18,19,1518,1005),'#121317','#42444C',25)
         self.rr((21,21,312,1002),'sidebar','',23)
         self.line(320,29,320,990,'edge')
