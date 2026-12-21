@@ -2,8 +2,7 @@ from unittest.mock import patch
 from vorqeli_connect.diagnostics import check_service, SERVICES
 
 def test_known_services():
-    expected = {"Discord", "YouTube", "Telegram Web", "ChatGPT",
-                "Microsoft (Copilot, Designer, Xbox)"}
+    expected = {"Discord", "YouTube", "Telegram Web"}
     assert set(SERVICES) == expected
 
 def test_unreachable_service():

@@ -112,11 +112,10 @@ def test_diagnostic_statuses_never_label_403_as_available():
     assert ui.classify_service('HTTP 403')[1] != ui.C['green']
     assert ui.classify_service('HTTP 429')[1] != ui.C['green']
     assert ui.classify_service('Доступен') == ('HTTPS OK',ui.C['green'])
-    assert ui.classify_service('Copilot: OK | Designer: HTTP403 | Xbox: OK')[1] != ui.C['green']
 
 
-def test_all_five_real_service_names_are_used():
-    assert len(ui.SERVICE_NAMES)==5
+def test_all_three_real_service_names_are_used():
+    assert len(ui.SERVICE_NAMES)==3
     assert set(ui.SERVICE_NAMES)==set(ui.SERVICES)
     assert len(ui.ALT_MODES)==13
 
@@ -147,7 +146,7 @@ def test_service_diagnostics_each_button_is_callable(monkeypatch):
     monkeypatch.setattr(ui.Scene,'logo',lambda *args:True)
     app=FakeApp();app.selected_page='Диагностика'
     ui.draw(app)
-    assert len([c for b,c,t in app._controls if t=='ПРОВЕРИТЬ'])==5
+    assert len([c for b,c,t in app._controls if t=='ПРОВЕРИТЬ'])==3
     for _,callback,label in list(app._controls):
         if label=='ПРОВЕРИТЬ':callback()
     assert app.actions==list(ui.SERVICE_NAMES)

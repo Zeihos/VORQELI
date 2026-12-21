@@ -28,14 +28,14 @@ W, H = 1536, 1024
 MIN_READABLE_SCALE = 0.80  # smaller screens scroll; never shrink the UI to illegibility
 PAGES = ('Главная','Диагностика','История','О проекте','Настройки','Сеть и стратегии')
 SERVICE_NAMES = tuple(SERVICES)
-# Obsidian Glass / KNICE-style inspiration: monochrome translucent surfaces,
-# luminous neutral CTA, restrained lilac reflections, not Astra branding/assets.
+# Aurora Glass: deep aubergine-black base, violet glass surfaces, luminous
+# lavender CTA, teal/amber/rose state colours. Offline palette only.
 C = {
-    'bg':'#0B0C0F', 'sidebar':'#141518', 'surface':'#1C1D22',
-    'surface2':'#292B31', 'edge':'#3B3D45', 'edgehi':'#AAB1C1',
-    'text':'#F5F5F7','muted':'#C0C2CA','dim':'#858991',
-    'cyan':'#E3E3F0','blue':'#52545F','strong':'#E9EAEE',
-    'green':'#88D9B6','amber':'#F6CF93','red':'#F49BAA',
+    'bg':'#07040C', 'sidebar':'#0E0817', 'surface':'#150D21',
+    'surface2':'#21142F', 'edge':'#2E2142', 'edgehi':'#C9A6FF',
+    'text':'#F6F2FB','muted':'#ADA4BE','dim':'#8A7FA3',
+    'cyan':'#C77BFF','blue':'#B565FF','strong':'#E9D2FF',
+    'green':'#7FE9D4','amber':'#FFD08F','red':'#FF9AAE',
 }
 
 
@@ -108,19 +108,21 @@ def _scaled_icon(file: Path, pixels: int):
 
 @lru_cache(maxsize=2)
 def _atmosphere() -> Image.Image:
-    """Subtle baked lighting at the logical resolution; never alters input state."""
-    img = Image.new('RGBA', (W, H), '#0B0C0F')
+    """Aurora Glass lighting at the logical resolution; never alters input state."""
+    img = Image.new('RGBA', (W, H), C['bg'])
     d = ImageDraw.Draw(img)
+    top=(16, 8, 24); bottom=(6, 3, 11)
     for y in range(H):
         k = y / max(H - 1, 1)
-        shade = 13 + int(7 * (1-k))
-        d.line((0,y,W,y), fill=(shade, shade+1, shade+3, 255))
+        d.line((0,y,W,y), fill=tuple(round(a+(b-a)*k) for a,b in zip(top, bottom))+(255,))
     halo = Image.new('RGBA', (W,H), (0,0,0,0))
     h = ImageDraw.Draw(halo)
-    h.ellipse((230,-350,1300,760), fill=(180,184,198,53))
-    h.ellipse((890,350,1770,1350), fill=(112,118,143,44))
-    h.ellipse((-390,150,470,1070), fill=(108,110,125,22))
-    halo = halo.filter(ImageFilter.GaussianBlur(145))
+    # Top-left magenta/violet aurora, bottom-right indigo, soft pink at top.
+    h.ellipse((-260,-330,760,520), fill=(208,84,255,168))
+    h.ellipse((760,420,1900,1420), fill=(104,86,255,128))
+    h.ellipse((700,-260,1350,330), fill=(255,140,220,54))
+    h.ellipse((-380,300,360,1120), fill=(150,70,255,52))
+    halo = halo.filter(ImageFilter.GaussianBlur(150))
     return Image.alpha_composite(img, halo).convert('RGB')
 
 
@@ -191,11 +193,11 @@ class Scene:
         self.count+=1
         name=f'control_{self.count}'
         fill='strong' if kind=='primary' else 'surface2' if kind=='secondary' else 'surface'
-        hover='#FFFFFF' if kind=='primary' else '#353840'
-        if not enabled:fill='#1E1B24'
+        hover='#FBF2FF' if kind=='primary' else '#2C1B40'
+        if not enabled:fill='#1A1226'
         shape=self.rr(rect,fill, 'edgehi' if kind=='primary' and enabled else 'edge',radius=11,tags=(name,))
         x1,y1,x2,y2=rect
-        self.txt((x1+x2)/2,(y1+y2)/2,label,size, '#15161B' if kind=='primary' and enabled else 'text' if enabled else 'dim',True,anchor='center',width=x2-x1-15,tags=(name,))
+        self.txt((x1+x2)/2,(y1+y2)/2,label,size, '#1B0A2E' if kind=='primary' and enabled else 'text' if enabled else 'dim',True,anchor='center',width=x2-x1-15,tags=(name,))
         if enabled:
             ix=self.app._register_control(self._rect_coords(rect),callback,str(label))
             self.cv.tag_bind(name,'<Button-1>',lambda e,n=ix:self.activate_mouse(n))
@@ -313,7 +315,7 @@ class Scene:
         else:
             self.cv.create_rectangle(0,0,self.content_width,self.content_height,
                                      fill=C['bg'],outline='')
-        self.rr((18,19,1518,1005),'#121317','#42444C',25)
+        self.rr((18,19,1518,1005),'#0C0715','#33254A',25)
         self.rr((21,21,312,1002),'sidebar','',23)
         self.line(320,29,320,990,'edge')
         self.txt(356,41,'VORQELI',17,'text',True)
@@ -352,7 +354,7 @@ class Scene:
                 lambda p=page:self.app._page(p),'Раздел: '+page)
             self.cv.tag_bind(tag,'<Button-1>',lambda e,n=idx:self.activate_mouse(n))
             self.cv.tag_bind(tag,'<Enter>',lambda e,s=shape,a=selected:
-                self._hover(s,C['surface2'] if a else '#211D2A'))
+                self._hover(s,C['surface2'] if a else '#1B1129'))
             self.cv.tag_bind(tag,'<Leave>',lambda e,s=shape,c=fill:
                 self._hover(s,C.get(c,c)))
         self.rr((35,842,298,976),'surface','edge',12)
@@ -460,12 +462,14 @@ class Scene:
         self.button((1207,153,1487,215),'ВЫПОЛНЯЕТСЯ…' if all_pending else 'ЗАНЯТО' if busy else 'ПРОВЕРИТЬ ВСЁ',
                     self.app._diagnose,size=19,enabled=not busy)
         result=dict(getattr(self.app,'last_results',[]) or [])
+        brand=('discord','youtube','telegram')
+        fallback=('green','red','cyan')
         for i,name in enumerate(SERVICE_NAMES):
             y=254+i*103
             self.rr((344,y,1490,y+91),'surface','edge',12)
-            symbol=('discord','youtube','telegram','chatgpt','microsoft')[i]
+            symbol=brand[i] if i<len(brand) else name.lower()
             if not self.brand_icon(symbol,356,y+25,42):
-                self.circle(377,y+46,15,['cyan','red','cyan','green','blue'][i])
+                self.circle(377,y+46,15,fallback[i] if i<len(fallback) else 'cyan')
             self.txt(416,y+16,name,21,'text',True,width=540)
             self.txt(416,y+53,'Проверка HTTPS-ответа',15,'muted')
             pending=busy and (all_pending or one_pending==name)
@@ -485,6 +489,9 @@ class Scene:
         for i,(name,cb) in enumerate((('ЖУРНАЛЫ',self.app._show_engine_logs),('TELEGRAM WEB',self.app._show_telegram_web_audit),('ПРОФИЛИ WINWS',lambda:self.app._page('Сеть и стратегии')))):
             x=352+i*380
             self.button((x,836,x+364,914),name,cb,kind='secondary',size=18)
+        # Three service rows end at y=551; keep the extra tools reachable but
+        # leave breathing room so the page does not look like it lost rows.
+        self.txt(360,673,'HTTPS-проверка использует HEAD-запрос и не выполняет вход.',14,'dim',width=1070)
 
     def history(self):
         self.header(3,'История событий','Журнал действий, ошибок и проверок · хранится локально')
@@ -532,7 +539,7 @@ class Scene:
             index=self.app._register_control(self._rect_coords((354,y,1480,y+46)),
                                              callback,'Событие: '+(msg[:50] or action))
             self.cv.tag_bind(name,'<Button-1>',lambda e,n=index:self.activate_mouse(n))
-            self.cv.tag_bind(name,'<Enter>',lambda e,s=shape:self._hover(s,'#2B2437'))
+            self.cv.tag_bind(name,'<Enter>',lambda e,s=shape:self._hover(s,'#2C1B40'))
             self.cv.tag_bind(name,'<Leave>',lambda e,s=shape,c=fill:self._hover(s,C[c]))
         self.txt(370,875,f'Событий: {len(events)} · Диагностик: {len(_load_history())}',14,'muted')
         self.txt(1280,875,f'{page+1} / {page_count}',15,'muted',True)
@@ -646,12 +653,12 @@ class Scene:
         self.txt(x+22,y+17,name,19,'text',True,width=right-x-153,tags=(tag,))
         self.txt(x+22,y+49,('Отключите VORQELI для изменения' if locked else desc),15,'muted',width=right-x-153,tags=(tag,))
         cx=right-67;cy=y+44
-        self.rr((cx-42,cy-20,cx+43,cy+20),'blue' if state else '#332C3D','edgehi' if state else 'edge',18,tags=(tag,))
+        self.rr((cx-42,cy-20,cx+43,cy+20),'blue' if state else '#2A1E3C','edgehi' if state else 'edge',18,tags=(tag,))
         self.circle(cx+19 if state else cx-20,cy,15,'text',tags=(tag,))
         if not locked:
             idx=self.app._register_control(self._rect_coords(rect),lambda k=key:self.app._toggle_setting(k),'Переключить '+name)
             self.cv.tag_bind(tag,'<Button-1>',lambda e,n=idx:self.activate_mouse(n))
-            self.cv.tag_bind(tag,'<Enter>',lambda e,s=shape:self._hover(s,'#2E253A'))
+            self.cv.tag_bind(tag,'<Enter>',lambda e,s=shape:self._hover(s,'#33234A'))
             self.cv.tag_bind(tag,'<Leave>',lambda e,s=shape,c=fill:self._hover(s,C[c]))
 
     def network(self):

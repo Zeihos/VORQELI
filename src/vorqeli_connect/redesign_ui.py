@@ -14,12 +14,13 @@ from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFilter, ImageTk
 
 from . import __version__ as VERSION
+from .diagnostics import SERVICES
 from .event_log import recent_events
 from .flowseal_alts import ALT_MODES
 from .history import load_history
 
 PAGES = ('Главная', 'Диагностика', 'История', 'О проекте', 'Настройки', 'Сеть и стратегии')
-SERVICE_NAMES = ('Discord', 'YouTube', 'Telegram Web', 'ChatGPT', 'Microsoft (Copilot, Designer, Xbox)')
+SERVICE_NAMES = tuple(SERVICES)
 
 # Palette deliberately desaturated away from the previous flat violet theme.
 BG = '#070E1C'
@@ -478,13 +479,11 @@ class Painter:
         result=dict(a.last_results or ())
         for i,(title,key,kind) in enumerate((
             ('Discord','Discord','discord'),('YouTube','YouTube','youtube'),
-            ('Telegram','Telegram Web','telegram'),('ChatGPT','ChatGPT','chatgpt'),
-            ('Microsoft','Microsoft (Copilot, Designer, Xbox)','microsoft'))):
+            ('Telegram','Telegram Web','telegram'))):
             y=239+i*61
             self.icon(self.x+31,y+8,kind,38)
             self.txt(self.x+82,y+7,title,12,bold=True)
-            self.txt(self.x+82,y+31,'Copilot · Designer · Xbox' if title=='Microsoft'
-                     else 'Telegram Web · HTTPS' if title=='Telegram' else 'HTTPS-проверка сервиса',9,MUTED)
+            self.txt(self.x+82,y+31,'Telegram Web · HTTPS' if title=='Telegram' else 'HTTPS-проверка сервиса',9,MUTED)
             value=result.get(key,'Не проверено')
             summary,tone=service_summary(value)
             self.dot(self.r-288,y+27,tone,4)
@@ -497,7 +496,7 @@ class Painter:
         bw=(self.cw-80)//3
         for j,(name,fn) in enumerate(labels):
             self.button(self.x+30+j*(bw+9),584,bw,43,name,fn,small=True)
-        self.txt(self.x+25,self.h-76,'Microsoft показывается одной категорией; внутри проверяются 3 адреса.',9,MUTED,width=self.cw-55)
+        self.txt(self.x+25,self.h-76,'Проверяются только Discord, YouTube и Telegram Web. HTTPS-ответ не подтверждает вход.',9,MUTED,width=self.cw-55)
 
     def history(self):
         a=self.app

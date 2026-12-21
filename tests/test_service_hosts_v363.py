@@ -1,24 +1,35 @@
-"""v0.36.3: five service rows, GeoHide optional HOSTS snapshot, safety guards."""
+"""v0.36.3: service rows, GeoHide optional HOSTS snapshot, safety guards."""
 from pathlib import Path
 from unittest.mock import patch
 from vorqeli_connect.diagnostics import SERVICES, check_all, check_group
 from vorqeli_connect.hosts_overlay import parse_mappings, analyze_hosts, apply_optional_hosts, remove_optional_hosts
 
 
-def test_five_service_rows():
-    assert list(SERVICES) == ["Discord", "YouTube", "Telegram Web", "ChatGPT", "Microsoft (Copilot, Designer, Xbox)"]
-    assert len(SERVICES["Microsoft (Copilot, Designer, Xbox)"]) == 3
+def test_three_service_rows():
+    assert list(SERVICES) == ["Discord", "YouTube", "Telegram Web"]
 
 
 def test_service_results_are_bounded_and_labelled():
     def fake(name, url, timeout=4.0):
-        return name, 'Доступен' if 'copilot' in url else 'Нет ответа'
+        return name, 'Доступен' if 'discord' in url else 'Нет ответа'
     with patch('vorqeli_connect.diagnostics.check_service', side_effect=fake):
         got = check_all()
-    assert len(got) == 5
-    assert 'Copilot: OK' in got[4][1]
-    assert 'Designer: нет' in got[4][1]
-    assert 'Xbox: нет' in got[4][1]
+    assert [name for name, _ in got] == ["Discord", "YouTube", "Telegram Web"]
+    assert len(got) == 3
+    assert got[0] == ('Discord', 'Доступен')
+    assert got[1] == ('YouTube', 'Нет ответа')
+    assert got[2] == ('Telegram Web', 'Нет ответа')
+
+
+def test_legacy_group_helper_still_summarises():
+    from vorqeli_connect.diagnostics import check_group
+    def fake(name, url, timeout=4.0):
+        return name, 'Доступен' if 'first' in url else 'Нет ответа'
+    with patch('vorqeli_connect.diagnostics.check_service', side_effect=fake):
+        name, value = check_group('Legacy', ('https://first.example/', 'https://second.example/'))
+    assert name == 'Legacy'
+    assert 'Copilot: OK' in value
+    assert 'Designer: нет' in value
 
 
 def test_host_snapshot_includes_tg_and_ai():

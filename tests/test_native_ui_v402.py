@@ -34,7 +34,7 @@ def test_idle_diagnostics_reenable_each_service():
     app=FakeApp();app.selected_page='Диагностика';app.running_job=False
     ui.draw(app)
     labels=[label for _,_,label in app._controls]
-    assert labels.count('ПРОВЕРИТЬ')==5
+    assert labels.count('ПРОВЕРИТЬ')==3
     assert labels.count('ПРОВЕРИТЬ ВСЁ')==1
 
 

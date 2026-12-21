@@ -1,9 +1,21 @@
 {
-  "file_count": 231,
+  "file_count": 230,
   "files": {
     ".gitattributes": {
       "bytes": 99,
       "sha256": "5caab612d19030c1253ea6417303b7d09e62c825024057359befe8cd3ca27796"
+    },
+    ".github/ISSUE_TEMPLATE/bug_report.yml": {
+      "bytes": 1932,
+      "sha256": "8d62780c435a5df686db191e87d896f7133c873f687d814a5e7fe017844b1bdd"
+    },
+    ".github/ISSUE_TEMPLATE/feature_request.yml": {
+      "bytes": 706,
+      "sha256": "4dd8701ccc20a516c5082deb63320cf1eb71e69ee7bec085dab9e61ca831644c"
+    },
+    ".github/PULL_REQUEST_TEMPLATE.md": {
+      "bytes": 729,
+      "sha256": "1155d813ef0d40377f853d8ee9f2243c8c3d8cff8bd8fa8051fbb6207907820c"
     },
     ".github/workflows/windows-build.yml": {
       "bytes": 6586,
@@ -14,8 +26,12 @@
       "sha256": "f49cb8c6b61accfd8d619d7f3748f1f166cf5c95bfbc38a7c807985774fcf753"
     },
     "CHANGELOG.md": {
-      "bytes": 34379,
-      "sha256": "3227cd28a4af76361bb33b51a8e1c233b277035c4988fadd96ebf97b285c6b00"
+      "bytes": 36766,
+      "sha256": "bac9da47502fec0bc21821109a3eed3be8d7303856aab0be60329afe3d599b1b"
+    },
+    "CONTRIBUTING.md": {
+      "bytes": 3456,
+      "sha256": "68bb0be7638044621f28441207182164592843a1efe3e6cffdd3d7b30c69e5ca"
     },
     "LICENSE": {
       "bytes": 1077,
@@ -26,8 +42,12 @@
       "sha256": "80155b2bc21b6fd85ceb86836bbb73632f12e15f299fa7bc93c55fc1cd34a6f3"
     },
     "README.md": {
-      "bytes": 10999,
-      "sha256": "666dc58b61eecc879b5b60fb57618f97a975011b4abb383e1fc135aa0db70b84"
+      "bytes": 11548,
+      "sha256": "b8011d9c87744c620cbb35cef2a2cdaeedb42d5d899484f569fa6d9a575f7401"
+    },
+    "SECURITY.md": {
+      "bytes": 2814,
+      "sha256": "ee0d33eb844ed3cd55bcabccd7b6c0116c65b19c703aca4c54447315797d7aaf"
     },
     "assets/Flowseal-zapret-1.10.3-LICENSE.txt": {
       "bytes": 2105,
@@ -38,20 +58,20 @@
       "sha256": "66ebf4485b792f8aaef000043d242dc8379557814d1fcf7ea28bf584ee9d0b22"
     },
     "assets/VORQELI-logo.png": {
-      "bytes": 383411,
-      "sha256": "70d4093684535c0fab3b51bdcb9fbea9a41fd117ffc7b0ae7537731e7efbda42"
+      "bytes": 800753,
+      "sha256": "b4fc4c4c41fc9f85b15efda54a8bd6d36d2cbbb91a86351b8688bde425ae04a9"
     },
     "assets/VORQELI-wordmark.png": {
-      "bytes": 91061,
-      "sha256": "61297841fa4a07c82b9f3ba3b29bad5c55e357a1b211c1761b4a9d0ef47bd9e3"
+      "bytes": 70038,
+      "sha256": "10503c8fd058ec90a4e849b890ed39dde9bcc71a97bc7bdbf550cbd4607d9cba"
     },
     "assets/VORQELI.ico": {
-      "bytes": 168025,
-      "sha256": "79c803233acc62b0e8c714a6e56082932e8b23908178b04655c41ab6f49f69f1"
+      "bytes": 109583,
+      "sha256": "aab379650ca241009062bf4c554cfe94463c7df809dd97e6311ab2bf30eed86c"
     },
     "assets/brand-banner.jpg": {
-      "bytes": 61605,
-      "sha256": "f8e8c446ae193f290a09039c9231039643d590e46a48c55295f68ab1c406e49e"
+      "bytes": 57280,
+      "sha256": "6f814463f98745283e8d6d6db027fc57c36be6837b56c510822f4306cd87407f"
     },
     "build_entry.py": {
       "bytes": 150,
@@ -62,8 +82,8 @@
       "sha256": "503bbebe274e39b9c9272f6307b1a2e011a095b288a1115a1dc80381a5290926"
     },
     "docs/DESIGN_SYSTEM.md": {
-      "bytes": 4380,
-      "sha256": "d22434167e8164c4c87618d295a6d16186c49442fb030bf6fce740f0afca1977"
+      "bytes": 5677,
+      "sha256": "a14a93d9498c8454cb01e0192d1c5723f614feefad96a3401c0c9c425d8c020e"
     },
     "docs/FLOWSEAL_ALT_AND_HOSTS_V35.md": {
       "bytes": 5214,
@@ -98,28 +118,32 @@
       "sha256": "816de2afa44d46426b0795fdb8c5656b986a46f728bcbfdc24114c28f19fe78c"
     },
     "docs/NATIVE_INTERFACE_V401.md": {
-      "bytes": 3991,
-      "sha256": "ffa40a41fb91f008bccad6f5dc3a113df9c33fdcd94a5f4ff2fb981231220a35"
+      "bytes": 4454,
+      "sha256": "a7b67bd71c6b5a352aa4c94a79273adcef20dce1552a17471ba20d818ab56dbc"
+    },
+    "docs/NATIVE_NAVIGATION_FOCUS_2026.md": {
+      "bytes": 1189,
+      "sha256": "c300b5ce2e219f8d0ea60748419fab13ccd527647ebec46990914c20984f1a79"
     },
     "docs/NATIVE_UI_COMPACT_V403.md": {
-      "bytes": 2131,
-      "sha256": "ba1afd747e718c6d3b8412b31ae33c56b68c5f2f9841f7ef87808846b183e98e"
+      "bytes": 2670,
+      "sha256": "66b038d57e24130fcb13737ed4ede1c5b92a3bdbd3fc69c653d97472f8252843"
     },
     "docs/NATIVE_UI_DIAGNOSTICS_V405.md": {
-      "bytes": 2650,
-      "sha256": "4faeedd21943932c730c9453a0c5e78676f24c9fae3d3e26843814fd818e6736"
+      "bytes": 3207,
+      "sha256": "4c7dc5100ad5276d9b4387c8a1c6284f610ebb9a0f76e584a2f9fdb966d5bd34"
     },
     "docs/NATIVE_UI_HARDENING_V402.md": {
-      "bytes": 2003,
-      "sha256": "b06e0332624e92cdc4cb775afcd5e84fb4b638b13b398293217b241f723e9dfa"
+      "bytes": 2542,
+      "sha256": "7e711951355ee4bd5e16965f34af6560af2bd05bf01d4a38b2079d4fb9942767"
     },
     "docs/NATIVE_UI_RELEASE_GUARDS_V404.md": {
-      "bytes": 3251,
-      "sha256": "7a471613df81d9436345b40e347072539263c5bee788aefa004b602b50b1d68d"
+      "bytes": 3790,
+      "sha256": "96b9a9e13ae3930c3b08232faeb39493d03be63840c62408e91a01df8f966831"
     },
     "docs/OBSIDIAN_DESKTOP_UI_V410.md": {
-      "bytes": 3493,
-      "sha256": "bb173d7a53cb18e087f67dc5556761f469345dcb142b289f3a25031bce94fb6f"
+      "bytes": 4239,
+      "sha256": "2f51245fffeaeb47dba998d29f5bf3ac9e8e15078da573086487528bbf107f79"
     },
     "docs/OFFICIAL_GEOHIDE_HOSTS_V391.md": {
       "bytes": 4545,
@@ -129,21 +153,25 @@
       "bytes": 3854,
       "sha256": "f12fc2bab82ba2b29d3d2b49a6a04ad6ea9779f7dcef0418a31121b27b850aea"
     },
+    "docs/PREMIUM_DARK_2026.md": {
+      "bytes": 1591,
+      "sha256": "b9ee22422d070e42a217e36354e7a6a1496201e84ca90f93aa2a0249d0735c83"
+    },
     "docs/PREMIUM_UI_V39.md": {
-      "bytes": 4125,
-      "sha256": "a602382826546e8062d73309bd9a9035afdcb6cc70c279bde87773303b246bb1"
+      "bytes": 4664,
+      "sha256": "bce5819f1a273e0f83d6ea2114bdd16978733fdce0e6180d52c587e4ac6c5a60"
     },
     "docs/QUICK_START.md": {
-      "bytes": 3855,
-      "sha256": "f0bd6cb3ad05945f2ca73411f4e696e7049209a8b233dec8bef60453aeee37e7"
+      "bytes": 4113,
+      "sha256": "6faf7ca67b5b23b982d68636cc5ba90bd0a09b921a8e44b01e7aea96f3e8ea8d"
     },
     "docs/RC40_SAFETY_GATE.md": {
       "bytes": 4161,
       "sha256": "50cd56e3c16dccd754221a8fcb8a353b0c875e384c640b41806eb67603542287"
     },
     "docs/REDESIGN_WINDOWS_V37.md": {
-      "bytes": 4692,
-      "sha256": "75f30b4cc1b4922a434005d879d51b66c992cb94a5f471294e0c70cae3fd8d10"
+      "bytes": 5246,
+      "sha256": "cd5714b32eaa32dd46d7c4252d45dd553fa0e2373f25fda52ef27106a51cf2f2"
     },
     "docs/RELEASE_CANDIDATE_CHECKLIST_V29.md": {
       "bytes": 3525,
@@ -170,12 +198,12 @@
       "sha256": "e81c07730b1bb60d90382c333bdb0b9561b68938f1a196155a3b02a54f1ae682"
     },
     "docs/ROADMAP.md": {
-      "bytes": 3437,
-      "sha256": "92bce12ae4768bfea41fa2631d2335c8ff681f4d0250b8c1b45ffa525aa7da9f"
+      "bytes": 3528,
+      "sha256": "84084315f4374df054b253f31090f5ff14baa4bdb55e833ad0d81005bdd7bf54"
     },
     "docs/SERVICES_AND_GEOHIDE_HOSTS_V363.md": {
-      "bytes": 3225,
-      "sha256": "426ada6303b390a02e962d02f69ce90dc5907e52b0b97c57fb7da0a5226d55ed"
+      "bytes": 3864,
+      "sha256": "4c49e920f2a79e2f08682ad1e2ceb88f1b4f29c0dd727af1dae1fed92c776ceb"
     },
     "docs/SMART_DPI_V26.md": {
       "bytes": 5454,
@@ -198,8 +226,8 @@
       "sha256": "b5f7a13574d9ddd8950ccd7239ed0172c56e2042de9026655bcd3f5710f538c1"
     },
     "docs/UI_PRODUCTION_V38.md": {
-      "bytes": 2635,
-      "sha256": "de5100087a05e49fd95c394bb171f566c22e83003ba50ce3ccc32262bd1600bf"
+      "bytes": 3174,
+      "sha256": "20828e2249895dd6b7f5ef2e84eaa39ac255b5159bdfc618347921c4e18f42fa"
     },
     "docs/UPDATES_V29.md": {
       "bytes": 6361,
@@ -249,10 +277,6 @@
       "bytes": 8531,
       "sha256": "feaf6583e1e164851f16804e43d4df3c4b6a80dad3a97f6386b1e965165c1cfc"
     },
-    "docs/screenshots/overview.png": {
-      "bytes": 100321,
-      "sha256": "0206dbdf844e1a3586ae6000c5e4c30d2731e3cc0bd27098ab9b8c7c3e4073d5"
-    },
     "installer/VORQELI.iss": {
       "bytes": 3020,
       "sha256": "b1cb16d1d25b1da2cece9c8878177b9c15c5f5f5d7aed60f126c5bf92b00ca85"
@@ -280,6 +304,10 @@
     "scripts/verify_build_manifest.py": {
       "bytes": 5324,
       "sha256": "4e700ba1b6dc53b4f91fae3d416db6ccd7a734e60b4c7368339cc615c057a078"
+    },
+    "scripts/verify_official_flowseal_profiles.py": {
+      "bytes": 2036,
+      "sha256": "bcb4b9ced59ebc56846d8a96206fb36d034a9279c4d2b0dad7948880ca0b056f"
     },
     "scripts/windows_adapter_identity_smoke.py": {
       "bytes": 816,
@@ -326,8 +354,8 @@
       "sha256": "0ba4c6fe1dc77ad5e595e96efde4d7e256b1dabbfba543be7258dfa4fb2c62c8"
     },
     "src/vorqeli_connect/app.py": {
-      "bytes": 106664,
-      "sha256": "b26674899ee1892739e126e406cc08b329c968a9e629b34baba4b035df358cd1"
+      "bytes": 106549,
+      "sha256": "b7f74565915cdf50f58b599aa12744146c3a9e2b9b8cb089a7c6c127bbf0d3f5"
     },
     "src/vorqeli_connect/assets_manager.py": {
       "bytes": 11677,
@@ -342,8 +370,8 @@
       "sha256": "d4a8d06e6d45147c44eeb6c4f7a4b78e9b9128eb45c1931032d6560bb8e3c0a3"
     },
     "src/vorqeli_connect/diagnostics.py": {
-      "bytes": 2315,
-      "sha256": "71abad0be087fe9087aa662ab714f979411bbca255ec693da29f38d423950d7b"
+      "bytes": 2202,
+      "sha256": "3ff8e36d6c40e0166cf90924566a5804f024d5f0701309fa52dbfec78be4b666"
     },
     "src/vorqeli_connect/doctor.py": {
       "bytes": 4601,
@@ -364,6 +392,10 @@
     "src/vorqeli_connect/flowseal_alts.py": {
       "bytes": 8410,
       "sha256": "12503687c88cc6539b692dfed99b885b1065027191df64fbee130c861b4d5be3"
+    },
+    "src/vorqeli_connect/flowseal_service.py": {
+      "bytes": 4442,
+      "sha256": "858daea1ee01a61063f5ca67e55ba7a3e10b0a86c76fae76ea813da78eb81ff2"
     },
     "src/vorqeli_connect/frameless.py": {
       "bytes": 3931,
@@ -389,6 +421,10 @@
       "bytes": 1075,
       "sha256": "0dbb64be441cfdc43fc69b73e4a63f08cc157a7c8f8b40917f75e2a0a1c0f601"
     },
+    "src/vorqeli_connect/hosts_connection.py": {
+      "bytes": 5311,
+      "sha256": "d97db31d0343e5d4d6f0850d131b435982b097cf757879e8d5fcb8551914daea"
+    },
     "src/vorqeli_connect/hosts_overlay.py": {
       "bytes": 6724,
       "sha256": "90464227f3b0568f960d475bb7de0f39b03371804c65453207a2f1a0fb0598f0"
@@ -406,8 +442,8 @@
       "sha256": "eeb93e199db16518575cda5ab159857c252b82a40e2e332720e9d651a286add9"
     },
     "src/vorqeli_connect/native_ui.py": {
-      "bytes": 42523,
-      "sha256": "5eedcea774e0d16d3d0755ab7922abe0b75bdedb2a4ab7da03e16cf70d785466"
+      "bytes": 43048,
+      "sha256": "3c07ba2b424de4980a9170aa29b272467171e604c4ea5739e0b52a1eac904c59"
     },
     "src/vorqeli_connect/network_audit.py": {
       "bytes": 15192,
@@ -426,8 +462,8 @@
       "sha256": "53600d79fc852a19f7ddec42605868a40db12dd2e0f034928368ebb1f7395294"
     },
     "src/vorqeli_connect/premium_ui.py": {
-      "bytes": 29754,
-      "sha256": "fb3e52650732a17e543c4e6ecbb4417bd667f1327268dda9663308b133150c4f"
+      "bytes": 29715,
+      "sha256": "5fb860be7a8b2e13f7273463ccbb49142f46ea13448c11357fb54e6777919c05"
     },
     "src/vorqeli_connect/process_manager.py": {
       "bytes": 1607,
@@ -442,8 +478,8 @@
       "sha256": "ac505f75fc8503bcf243c28fd2c6289d253190ba69ff03ec210bb867049b4620"
     },
     "src/vorqeli_connect/redesign_ui.py": {
-      "bytes": 36826,
-      "sha256": "c3106e90a69308882951103a8c4f3c58c28727cd245da0219b6e90e2e9675aeb"
+      "bytes": 36607,
+      "sha256": "e016c432608888c3a7c86377eec8606f2ce05615c1dbc5a80709a449da5b0a67"
     },
     "src/vorqeli_connect/secret_storage.py": {
       "bytes": 3025,
@@ -474,12 +510,12 @@
       "sha256": "66ebf4485b792f8aaef000043d242dc8379557814d1fcf7ea28bf584ee9d0b22"
     },
     "src/vorqeli_connect/ui_assets/VORQELI-logo.png": {
-      "bytes": 383411,
-      "sha256": "70d4093684535c0fab3b51bdcb9fbea9a41fd117ffc7b0ae7537731e7efbda42"
+      "bytes": 800753,
+      "sha256": "b4fc4c4c41fc9f85b15efda54a8bd6d36d2cbbb91a86351b8688bde425ae04a9"
     },
     "src/vorqeli_connect/ui_assets/VORQELI.ico": {
-      "bytes": 168025,
-      "sha256": "79c803233acc62b0e8c714a6e56082932e8b23908178b04655c41ab6f49f69f1"
+      "bytes": 109583,
+      "sha256": "aab379650ca241009062bf4c554cfe94463c7df809dd97e6311ab2bf30eed86c"
     },
     "src/vorqeli_connect/ui_assets/premium/about.png": {
       "bytes": 1770478,
@@ -586,8 +622,8 @@
       "sha256": "c3a5e60bbe196f530c24f5e815fc0bc6afaeaa991d356aa4c14cba43dc78d8a3"
     },
     "tests/test_diagnostics.py": {
-      "bytes": 535,
-      "sha256": "3251a674849d17e933d6bc4e2e214097381d87b785fffe4acc87ae568a4a6900"
+      "bytes": 469,
+      "sha256": "34dbe3e6b7e126ff934c9d4da3489abf8e75f0eead4ff77a5b1ad95313998ca1"
     },
     "tests/test_dns_restore_ui_v406.py": {
       "bytes": 3787,
@@ -604,6 +640,14 @@
     "tests/test_flowseal_alts_v35.py": {
       "bytes": 7981,
       "sha256": "64f010684432f224c257fa34f52d59999badcf0459dc321d207b721fbe9e3c4d"
+    },
+    "tests/test_flowseal_manual_profiles.py": {
+      "bytes": 2909,
+      "sha256": "2e709343c3840de7ca3b4bdd1500018c24a8e28eae066f7dd18f1d60a8ca8914"
+    },
+    "tests/test_flowseal_service.py": {
+      "bytes": 3127,
+      "sha256": "c3977ef63ea05f24f9bd6380224524e5008c5e3788d379fa07f6a45c1e8d998b"
     },
     "tests/test_geohide.py": {
       "bytes": 2038,
@@ -645,6 +689,10 @@
       "bytes": 728,
       "sha256": "b4372a2ad3621fe4aee645e7f4aca954b68457728df3b8404ee7e3ebbefe55cc"
     },
+    "tests/test_hosts_connection.py": {
+      "bytes": 6876,
+      "sha256": "b3cafde814acd8ca1a34595fa978b6ee441320a3af018931484179b0aceabc52"
+    },
     "tests/test_hosts_overlay_v35.py": {
       "bytes": 2468,
       "sha256": "847a406dbef90a471a9e93c5e8126f4a81cd789fa48b5dcb1010626c7db9b8a1"
@@ -669,25 +717,33 @@
       "bytes": 480,
       "sha256": "8bc9fab370306100c5b309b6024c8b8cd03a4480c3a191039eff27054378fb4d"
     },
+    "tests/test_native_navigation_focus_v411.py": {
+      "bytes": 2939,
+      "sha256": "20972cb0eb6e1c79ad02691831a475eb9584f10514349423cd84283092f27537"
+    },
+    "tests/test_native_ui_premium_dark_2026.py": {
+      "bytes": 2632,
+      "sha256": "4312d627489e1073ae7da6452ce2acccf80bb632c0701bec4940499718493fdc"
+    },
     "tests/test_native_ui_v401.py": {
-      "bytes": 9759,
-      "sha256": "dca60b91d07ed14343c75c853910199b537b7a968e019e419eaff8be18ff11cf"
+      "bytes": 9892,
+      "sha256": "56635aebdea3663c18872ede4b31912d3d3fdac1430aa59aafce246024cabeb4"
     },
     "tests/test_native_ui_v402.py": {
-      "bytes": 3990,
-      "sha256": "7c3a018c3684a1aa5a908ae4392f39e1afcc16552c8cea52a8454314bb17bc33"
+      "bytes": 4088,
+      "sha256": "2d28c037eae708a61b8062ed0db5dcfd1d1e465012ad8cc340898df44bf1469f"
     },
     "tests/test_native_ui_v403.py": {
       "bytes": 3018,
       "sha256": "3489e426ca5a6835c5a307979f7052e299ec43bfd4c58403057fec96d215aa79"
     },
     "tests/test_native_ui_v404.py": {
-      "bytes": 5567,
-      "sha256": "22ba1f99c80126e18b9083bc923001aee252832a6a98e762aacdad848ec9e328"
+      "bytes": 5711,
+      "sha256": "a4c1483f589dffff892d5f3acfa011b6ceddf500b278910ddbd9abb3bed48f4e"
     },
     "tests/test_native_ui_v405.py": {
-      "bytes": 3563,
-      "sha256": "51b43d4b899aa1941fcab5c4ff3240d19470856223a53627b42e4ae1e11ae73d"
+      "bytes": 3685,
+      "sha256": "8170a9c98763fbacaef5081fa4a918c2c570394b61fd99da1744fbad94904267"
     },
     "tests/test_network_audit_v35.py": {
       "bytes": 2331,
@@ -699,7 +755,7 @@
     },
     "tests/test_obsidian_ui_v410.py": {
       "bytes": 3221,
-      "sha256": "12d64c5a93b2616606a57e37a0e6550c554d1e256aa1931ca4452f28ddcdbbf8"
+      "sha256": "3e219c1c06217b39e01cd2d3efc7c51616e62381bf74a0223fdcec1ea44c7e0c"
     },
     "tests/test_off_intent_v33.py": {
       "bytes": 5100,
@@ -710,8 +766,8 @@
       "sha256": "2a785c29480be5c6a4994e666a77a6fad8580b3d1ef43eb7ae3958c6c8b1a7fe"
     },
     "tests/test_premium_ui_v39.py": {
-      "bytes": 5412,
-      "sha256": "56c7ec23c143a2990b409f81844bb65cd667198c8d1f37f4015b573c557cc63c"
+      "bytes": 5452,
+      "sha256": "5ed8860ecb37ca8121864ed32e52f6380828ad8da280423032441a9f0011055b"
     },
     "tests/test_process_lifecycle.py": {
       "bytes": 1237,
@@ -725,6 +781,10 @@
       "bytes": 1017,
       "sha256": "9f01753f0826ba0b8a9d3ed307356e880d27e6bc45900fdef449c0c47365c937"
     },
+    "tests/test_public_repo_hygiene.py": {
+      "bytes": 1432,
+      "sha256": "5b2bb2f41d40d242a511d3f53d4c040f9d19229dcab751fe99c15dc996b5c867"
+    },
     "tests/test_rc40_gui_tray_hotfix.py": {
       "bytes": 1112,
       "sha256": "9cff524ffd84947197606c50ef230cac1732520f69aaa09e727d838facddc385"
@@ -734,8 +794,8 @@
       "sha256": "6bea23f804ed6ad4964b16007895f92e2a840d52698b730744cb09be072da835"
     },
     "tests/test_redesign_ui_v37.py": {
-      "bytes": 4081,
-      "sha256": "12573d8d61746d26fba203e4085e67edec15d989bf1167b6337b16c5b0a5e5bf"
+      "bytes": 4253,
+      "sha256": "0ad702b0d52abe37b34da033eebe16f2a59cc3cc56abf60591d546c10a663893"
     },
     "tests/test_release_safety_v32.py": {
       "bytes": 4502,
@@ -762,8 +822,12 @@
       "sha256": "d1bbd2f407faaa17017244cce690c5b684863cc37cb23875869e95627d71aba5"
     },
     "tests/test_service_hosts_v363.py": {
-      "bytes": 2187,
-      "sha256": "32ef7122e658a71abd0186225a7aa54c43ffdd2cbe7c7a053b1c1f9ba13ab8dd"
+      "bytes": 2702,
+      "sha256": "ef13917f7ab5ee48e764f406b57bd40771238a0c5f8d560616b80570b1020c8a"
+    },
+    "tests/test_settings_component_lock.py": {
+      "bytes": 2410,
+      "sha256": "52965463529c7fca738271987f6c09c14c3722427f86da53d41068a1eb1f9c9b"
     },
     "tests/test_settings_recovery.py": {
       "bytes": 2018,
@@ -801,6 +865,14 @@
       "bytes": 504,
       "sha256": "667078c845cb3974ee0ce75ecaa77b93a2a23d29f10e69802d7ea01a63170300"
     },
+    "tests/test_two_engine_redesign.py": {
+      "bytes": 6856,
+      "sha256": "a8cc0ba4b23f1fdc0bad37d1cd60c6e01b0d685d1fee55e0c2d18973c25c1c50"
+    },
+    "tests/test_uac_elevation_rollback.py": {
+      "bytes": 3454,
+      "sha256": "1b7cb2ecdbfa042ac8a5a2317d3ee6fa8c8a7dfbcf5437a302f8a160f88b90e6"
+    },
     "tests/test_ui_copy_v15.py": {
       "bytes": 972,
       "sha256": "def61baa397e77511504a9d51b8ac62e91ca86582ae926d5ebcadd7be6f02848"
@@ -814,8 +886,8 @@
       "sha256": "3bc2599aea5551d4cc930920a83da8120f3a32b40204706f169cd84f91f05fc4"
     },
     "tests/test_ui_production_v38.py": {
-      "bytes": 5847,
-      "sha256": "4bedfbfa7fd30c188cfcfad3772bd25e349b0573628010ea9b8295e7bd3e1092"
+      "bytes": 5854,
+      "sha256": "a27b704807ede97b55361301f24b24dd14d94bb1045e1fe4eb053097f53125f9"
     },
     "tests/test_unified.py": {
       "bytes": 15571,
@@ -848,82 +920,6 @@
     "tests/test_windows_ci_encoding_v361.py": {
       "bytes": 1728,
       "sha256": "0f4712049d3a70c2d1faad93274a79529f8b2af55ea2715e2a1c1a2d183d0df9"
-    },
-    "tests/test_native_ui_premium_dark_2026.py": {
-      "bytes": 2632,
-      "sha256": "25392459ae0afbfbf00a861cd381cb57498e06d736dfe614e1870ff9e44cdd51"
-    },
-    "docs/PREMIUM_DARK_2026.md": {
-      "bytes": 1052,
-      "sha256": "f97a5af72fe5de64e90d4f8f77ef2d881faa19a08cd1ca1f4f8503838296a842"
-    },
-    "tests/test_native_navigation_focus_v411.py": {
-      "bytes": 2939,
-      "sha256": "20972cb0eb6e1c79ad02691831a475eb9584f10514349423cd84283092f27537"
-    },
-    "docs/NATIVE_NAVIGATION_FOCUS_2026.md": {
-      "bytes": 1189,
-      "sha256": "c300b5ce2e219f8d0ea60748419fab13ccd527647ebec46990914c20984f1a79"
-    },
-    "CONTRIBUTING.md": {
-      "bytes": 3456,
-      "sha256": "68bb0be7638044621f28441207182164592843a1efe3e6cffdd3d7b30c69e5ca"
-    },
-    "SECURITY.md": {
-      "bytes": 2695,
-      "sha256": "5251e8b9b56e57f45bc781a1810701f977cc309ece1f55897c2abebbfc4db3dc"
-    },
-    ".github/ISSUE_TEMPLATE/bug_report.yml": {
-      "bytes": 1932,
-      "sha256": "8d62780c435a5df686db191e87d896f7133c873f687d814a5e7fe017844b1bdd"
-    },
-    ".github/ISSUE_TEMPLATE/feature_request.yml": {
-      "bytes": 706,
-      "sha256": "4dd8701ccc20a516c5082deb63320cf1eb71e69ee7bec085dab9e61ca831644c"
-    },
-    ".github/PULL_REQUEST_TEMPLATE.md": {
-      "bytes": 729,
-      "sha256": "1155d813ef0d40377f853d8ee9f2243c8c3d8cff8bd8fa8051fbb6207907820c"
-    },
-    "tests/test_public_repo_hygiene.py": {
-      "bytes": 1432,
-      "sha256": "5b2bb2f41d40d242a511d3f53d4c040f9d19229dcab751fe99c15dc996b5c867"
-    },
-    "src/vorqeli_connect/flowseal_service.py": {
-      "bytes": 4442,
-      "sha256": "858daea1ee01a61063f5ca67e55ba7a3e10b0a86c76fae76ea813da78eb81ff2"
-    },
-    "src/vorqeli_connect/hosts_connection.py": {
-      "bytes": 5311,
-      "sha256": "d97db31d0343e5d4d6f0850d131b435982b097cf757879e8d5fcb8551914daea"
-    },
-    "tests/test_hosts_connection.py": {
-      "bytes": 6876,
-      "sha256": "b3cafde814acd8ca1a34595fa978b6ee441320a3af018931484179b0aceabc52"
-    },
-    "tests/test_flowseal_service.py": {
-      "bytes": 3127,
-      "sha256": "c3977ef63ea05f24f9bd6380224524e5008c5e3788d379fa07f6a45c1e8d998b"
-    },
-    "tests/test_flowseal_manual_profiles.py": {
-      "bytes": 2909,
-      "sha256": "2e709343c3840de7ca3b4bdd1500018c24a8e28eae066f7dd18f1d60a8ca8914"
-    },
-    "tests/test_settings_component_lock.py": {
-      "bytes": 2410,
-      "sha256": "52965463529c7fca738271987f6c09c14c3722427f86da53d41068a1eb1f9c9b"
-    },
-    "tests/test_uac_elevation_rollback.py": {
-      "bytes": 3454,
-      "sha256": "1b7cb2ecdbfa042ac8a5a2317d3ee6fa8c8a7dfbcf5437a302f8a160f88b90e6"
-    },
-    "scripts/verify_official_flowseal_profiles.py": {
-      "bytes": 2036,
-      "sha256": "bcb4b9ced59ebc56846d8a96206fb36d034a9279c4d2b0dad7948880ca0b056f"
-    },
-    "tests/test_two_engine_redesign.py": {
-      "bytes": 6856,
-      "sha256": "a40734c0ccab98703e950a573fd751b9f7a50b0792d057a8a239390faabd4e90"
     }
   },
   "version": "0.41.0"

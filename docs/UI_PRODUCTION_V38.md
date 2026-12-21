@@ -1,5 +1,7 @@
 # VORQELI Connect v0.38.0 — Production UI pass
 
+> **Исторический документ.** Описывает состояние на момент указанной версии. Актуальная схема: два движка Flowseal (WinWS и tg-ws-proxy), диагностика трёх сервисов (Discord, YouTube, Telegram Web), GeoHide исключён из подключения — доступна только очистка старых правил HOSTS/DNS; актуальное оформление — Aurora Glass (см. `docs/DESIGN_SYSTEM.md`).
+
 ## Actual application changes
 
 * Entire six-page Python/Tk Canvas renderer replaced: not a screenshot, external website, or independent mock app.

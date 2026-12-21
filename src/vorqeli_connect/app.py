@@ -594,10 +594,8 @@ class ConnectApp(tk.Tk):
                    width=max(270,right-x-250))
         self._text(x+29,453,'ПОСЛЕДНИЕ ПРОВЕРКИ',11,VIOLET,weight='bold')
         results=dict(self.last_results) if self.last_results else {}
-        results=[(name,results.get(name,'Не проверено')) for name in
-                 ('Discord','YouTube','Telegram Web','ChatGPT',
-                  'Microsoft (Copilot, Designer, Xbox)')]
-        for j,(name,status) in enumerate(results[:5]):
+        results=[(name,results.get(name,'Не проверено')) for name in SERVICES]
+        for j,(name,status) in enumerate(results):
             y=485+j*35
             self._text(x+36,y,str(name),12,FG,weight='bold')
             c=AQUA if status=='Доступен' else ROSE if status=='Нет ответа' else SECONDARY
@@ -1585,7 +1583,7 @@ class ConnectApp(tk.Tk):
         threading.Thread(target=self._scan_worker,daemon=True).start()
 
     def _diagnose_service(self, name: str):
-        """Check one of the five services asynchronously."""
+        """Check one of the three services asynchronously."""
         if self.running_job or name not in SERVICES:
             return
         self._begin_job()

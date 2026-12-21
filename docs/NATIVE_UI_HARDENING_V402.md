@@ -1,5 +1,7 @@
 # VORQELI Connect 0.40.2 RC — Native UI reliability
 
+> **Исторический документ.** Описывает состояние на момент указанной версии. Актуальная схема: два движка Flowseal (WinWS и tg-ws-proxy), диагностика трёх сервисов (Discord, YouTube, Telegram Web), GeoHide исключён из подключения — доступна только очистка старых правил HOSTS/DNS; актуальное оформление — Aurora Glass (см. `docs/DESIGN_SYSTEM.md`).
+
 Native Tk Canvas v0.40.1 remains the sole active renderer. No whole-screen PNGs or baked demo statistics are used. Existing VORQELI-logo.png, ICO and wordmark are not edited.
 
 ## Corrections

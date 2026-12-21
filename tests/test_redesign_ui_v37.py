@@ -1,4 +1,4 @@
-"""v0.37: screen geometry, five service categories, safe UAC and tray preference."""
+"""v0.37: screen geometry, three service categories, safe UAC and tray preference."""
 from pathlib import Path
 from types import SimpleNamespace
 import pytest
@@ -8,11 +8,12 @@ from vorqeli_connect.startup import initial_uac_required
 from vorqeli_connect.config import Settings, _validate_settings_fields
 
 
-def test_redesign_pages_and_exact_five_categories():
+def test_redesign_pages_and_exact_three_categories():
     assert PAGES == ('Главная', 'Диагностика', 'История', 'О проекте', 'Настройки', 'Сеть и стратегии')
-    assert len(SERVICE_NAMES) == 5
-    assert SERVICE_NAMES[-1] == 'Microsoft (Copilot, Designer, Xbox)'
+    assert SERVICE_NAMES == ('Discord', 'YouTube', 'Telegram Web')
     assert 'Claude' not in SERVICE_NAMES
+    assert 'ChatGPT' not in SERVICE_NAMES
+    assert not any('Microsoft' in name for name in SERVICE_NAMES)
 
 
 @pytest.mark.parametrize('page', PAGES)

@@ -69,7 +69,7 @@ def test_single_service_rescan_hides_only_its_stale_result(monkeypatch):
     app.last_results=[(k,'Доступен') for k in ui.SERVICE_NAMES]
     ui.draw(app)
     assert captured.count('Проверяется…')==1
-    assert captured.count('HTTPS OK')==4
+    assert captured.count('HTTPS OK')==2
     assert 'ЗАНЯТО' in captured
     assert app.actions==[]
     assert not any(label=='ПРОВЕРИТЬ' for _,_,label in app._controls)
@@ -81,7 +81,7 @@ def test_full_rescan_hides_all_stale_green(monkeypatch):
     app.detail='Диагностика выполняется…'
     app.last_results=[(k,'Доступен') for k in ui.SERVICE_NAMES]
     ui.draw(app)
-    assert captured.count('Проверяется…')==5
+    assert captured.count('Проверяется…')==3
     assert 'HTTPS OK' not in captured
     assert not any(label=='ПРОВЕРИТЬ' for _,_,label in app._controls)
 
@@ -93,18 +93,18 @@ def test_unrelated_busy_operation_does_not_fake_a_rescan(monkeypatch):
     app.last_results=[(k,'Доступен') for k in ui.SERVICE_NAMES]
     ui.draw(app)
     assert 'Проверяется…' not in captured
-    assert captured.count('HTTPS OK')==5
+    assert captured.count('HTTPS OK')==3
     assert 'ЗАНЯТО' in captured
 
 
 def test_idle_results_return_to_real_values(monkeypatch):
     captured=_texts(monkeypatch)
     app=FakeApp();app.selected_page='Диагностика';app.running_job=False
-    app.last_results=[('ChatGPT','HTTP 403')]
+    app.last_results=[('Telegram Web','HTTP 403')]
     ui.draw(app)
     assert 'HTTP 403 · ограничение' in captured
     assert 'Проверяется…' not in captured
-    assert [x for _,_,x in app._controls].count('ПРОВЕРИТЬ')==5
+    assert [x for _,_,x in app._controls].count('ПРОВЕРИТЬ')==3
 
 
 def test_network_view_does_not_hide_dns_error(monkeypatch):

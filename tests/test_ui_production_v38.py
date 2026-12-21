@@ -6,11 +6,11 @@ import pytest
 from vorqeli_connect import redesign_ui as ui
 
 
-def test_six_screens_and_five_services_remain_unchanged():
+def test_six_screens_and_three_services_remain_unchanged():
     assert len(ui.PAGES)==6
-    assert len(ui.SERVICE_NAMES)==5
-    assert ui.SERVICE_NAMES[-1]=='Microsoft (Copilot, Designer, Xbox)'
+    assert ui.SERVICE_NAMES==('Discord','YouTube','Telegram Web')
     assert 'Claude' not in ui.SERVICE_NAMES
+    assert 'ChatGPT' not in ui.SERVICE_NAMES
 
 
 @pytest.mark.parametrize('name',ui.PAGES)
@@ -63,8 +63,7 @@ class StubApp:
             active_dpi_mode='alt2')
         self.selected_page='Главная';self._disconnecting=False;self.running_job=False
         self.detail='Подключено'
-        self.last_results=[('Discord','Доступен'),('YouTube','HTTP 403'),('Telegram Web','Доступен'),
-          ('ChatGPT','Нет ответа'),('Microsoft (Copilot, Designer, Xbox)','Copilot: OK | Designer: нет | Xbox: OK')]
+        self.last_results=[('Discord','Доступен'),('YouTube','HTTP 403'),('Telegram Web','Доступен')]
         self._controls=[]
     def _rounded_coords(self,x1,y1,x2,y2,r):
         return [x1+r,y1,x2-r,y1,x2,y1,x2,y1+r,x2,y2-r,x2,y2,x2-r,y2,x1+r,y2,x1,y2,x1,y2-r,x1,y1+r,x1,y1]
@@ -113,11 +112,11 @@ def test_every_page_paints_and_has_accessible_controls(monkeypatch,page):
         assert len(app._button_images)>0
 
 
-def test_diagnostics_only_five_service_buttons(monkeypatch):
+def test_diagnostics_only_three_service_buttons(monkeypatch):
     monkeypatch.setattr(ui.ImageTk,'PhotoImage',lambda picture:picture)
     app=StubApp();app.selected_page='Диагностика'
     ui.draw(app)
-    assert sum(label=='ПРОВЕРИТЬ' for _,_,label in app._controls)==5
+    assert sum(label=='ПРОВЕРИТЬ' for _,_,label in app._controls)==3
     assert sum('ПРОВЕРИТЬ ВСЁ' in label for _,_,label in app._controls)==1
 
 

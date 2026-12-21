@@ -1,5 +1,7 @@
 # VORQELI · Premium Dark 2026
 
+> **Исторический документ.** Описывает состояние на момент указанной версии. Актуальная схема: два движка Flowseal (WinWS и tg-ws-proxy), диагностика трёх сервисов (Discord, YouTube, Telegram Web), GeoHide исключён из подключения — доступна только очистка старых правил HOSTS/DNS; актуальное оформление — Aurora Glass (см. `docs/DESIGN_SYSTEM.md`).
+
 This is a **real Tkinter Canvas** UI refresh on top of v0.41.0, not screenshot-backed buttons.
 
 ## Principles

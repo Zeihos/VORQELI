@@ -17,12 +17,13 @@ import webbrowser
 from PIL import Image, ImageDraw, ImageFont, ImageTk, ImageFilter
 
 from . import __version__ as VERSION
+from .diagnostics import SERVICES
 from .event_log import recent_events
 from .flowseal_alts import ALT_MODES
 from .history import load_history
 
 PAGES = ('Главная', 'Диагностика', 'История', 'О проекте', 'Настройки', 'Сеть и стратегии')
-SERVICE_NAMES = ('Discord', 'YouTube', 'Telegram Web', 'ChatGPT', 'Microsoft (Copilot, Designer, Xbox)')
+SERVICE_NAMES = tuple(SERVICES)
 W, H = 1536, 1024
 ASSET_DIR = Path(__file__).resolve().parent / 'ui_assets' / 'premium'
 ART_FILES = {'Главная':'home.png','Диагностика':'diagnostics.png','История':'history.png',

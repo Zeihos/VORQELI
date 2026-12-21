@@ -1,9 +1,12 @@
 # VORQELI — пять сервисов и необязательный список GeoHide HOSTS (0.36.3)
 
+> **Исторический документ.** Описывает состояние на момент указанной версии. Актуальная схема: два движка Flowseal (WinWS и tg-ws-proxy), диагностика трёх сервисов (Discord, YouTube, Telegram Web), GeoHide исключён из подключения — доступна только очистка старых правил HOSTS/DNS; актуальное оформление — Aurora Glass (см. `docs/DESIGN_SYSTEM.md`).
+
 ## Диагностика
 
-Диагностика содержит пять строк: Discord, YouTube, Telegram Web, ChatGPT,
-Microsoft (Copilot, Designer, Xbox). Для Microsoft проверяются **три**
+В версии 0.36.3 диагностика содержала пять строк: Discord, YouTube, Telegram
+Web, ChatGPT, Microsoft (Copilot, Designer, Xbox). Сейчас сервисов три —
+Discord, YouTube и Telegram Web. Для Microsoft проверяются **три**
 отдельных HTTPS URL, а строка сохраняет результаты для каждого. Проверки
 запускаются вручную по кнопке и не изменяют настройки сети. HTTP 403, 404,
 429 и другие ответы не объявляются «Доступен». Положительный HTTP ответ

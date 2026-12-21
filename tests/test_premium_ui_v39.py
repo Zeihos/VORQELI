@@ -18,10 +18,9 @@ def make_app(*,connected=False,results=None):
              _visual_history_filter='Все события')
 
 
-def test_exact_six_pages_five_categories():
+def test_exact_six_pages_three_categories():
     assert len(ui.PAGES)==6
-    assert ui.SERVICE_NAMES==('Discord','YouTube','Telegram Web','ChatGPT',
-                              'Microsoft (Copilot, Designer, Xbox)')
+    assert ui.SERVICE_NAMES==('Discord','YouTube','Telegram Web')
 
 
 @pytest.mark.parametrize('page',ui.PAGES)
@@ -43,8 +42,8 @@ def test_off_state_does_not_reuse_demo_running_state():
 
 
 def test_diagnostics_are_not_faked_by_screenshot():
-    a=make_app(results=[('ChatGPT','HTTP 403'),('Telegram Web','Нет ответа')]);a.selected_page='Диагностика'
-    b=make_app(results=[('ChatGPT','Доступен'),('Telegram Web','Доступен')]);b.selected_page='Диагностика'
+    a=make_app(results=[('YouTube','HTTP 403'),('Telegram Web','Нет ответа')]);a.selected_page='Диагностика'
+    b=make_app(results=[('YouTube','Доступен'),('Telegram Web','Доступен')]);b.selected_page='Диагностика'
     x=ui.build_frame(a);y=ui.build_frame(b)
     assert ImageChops.difference(x,y).getbbox() is not None
     assert ui.service_summary('HTTP 403')[1]!=ui.COLORS['green']
@@ -88,7 +87,7 @@ def test_locked_window_fits_screen(width,height):
 def test_project_assets_present_and_icon_has_alpha():
     from vorqeli_connect.app import asset
     image=Image.open(asset('VORQELI-logo.png'))
-    assert image.mode=='RGBA' and image.size==(512,512)
+    assert image.mode=='RGBA' and image.size==(1024,1024)
     root=Path(__file__).resolve().parents[1]
     assert (root/'assets/VORQELI.ico').read_bytes().startswith(b'\0\0\1\0')
     for s in ('discord','youtube','telegram','chatgpt','microsoft'):
@@ -114,4 +113,4 @@ def test_log_viewer_keeps_bounded_redaction(monkeypatch,tmp_path):
 def test_existing_ui_regressions_stay_available():
     from vorqeli_connect import redesign_ui
     assert 'Главная' in redesign_ui.PAGES
-    assert len(redesign_ui.SERVICE_NAMES)==5
+    assert len(redesign_ui.SERVICE_NAMES)==3

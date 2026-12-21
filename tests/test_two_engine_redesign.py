@@ -64,7 +64,7 @@ def test_frosted_background_is_cached_and_not_flat():
     assert image.size == (native_ui.W, native_ui.H)
     assert native_ui._atmosphere() is image
     assert image.getpixel((5, 5)) != image.getpixel((800, 480))
-    assert native_ui.C['strong'] == '#E9EAEE'
+    assert native_ui.C['strong'] == '#E9D2FF'
 
 
 def test_runtime_rejects_programmatically_reenabled_legacy_geohide(monkeypatch):

@@ -2,7 +2,7 @@
 
 These tests deliberately do not change DNS, HOSTS, proxy settings or routing.
 A 2xx/3xx response to HEAD is a positive HTTPS signal, not a login test.
-Microsoft's three services are tested separately and summarized honestly.
+Only Discord, YouTube and Telegram Web are checked as separate rows.
 """
 from concurrent.futures import ThreadPoolExecutor
 from urllib.request import Request, urlopen
@@ -12,12 +12,6 @@ SERVICES = {
     "Discord": "https://discord.com/",
     "YouTube": "https://www.youtube.com/",
     "Telegram Web": "https://web.telegram.org/k/",
-    "ChatGPT": "https://chatgpt.com/",
-    "Microsoft (Copilot, Designer, Xbox)": (
-        "https://copilot.microsoft.com/",
-        "https://designer.microsoft.com/",
-        "https://www.xbox.com/",
-    ),
 }
 
 
@@ -34,6 +28,7 @@ def check_service(name: str, url: str, timeout: float = 4.0) -> tuple[str, str]:
 
 
 def check_group(name: str, urls: tuple[str, ...]) -> tuple[str, str]:
+    """Legacy multi-URL helper kept for callers that group several addresses."""
     if not urls:
         return name, "Нет адресов"
     # Calls are bounded, on-demand only. The separate statuses remain visible.
@@ -47,7 +42,7 @@ def check_group(name: str, urls: tuple[str, ...]) -> tuple[str, str]:
 
 
 def check_all() -> list[tuple[str, str]]:
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, len(SERVICES))) as pool:
         futures = [pool.submit(check_group, name, url) if isinstance(url, tuple)
                    else pool.submit(check_service, name, url)
                    for name, url in SERVICES.items()]
