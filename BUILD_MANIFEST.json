@@ -18,8 +18,8 @@
       "sha256": "1155d813ef0d40377f853d8ee9f2243c8c3d8cff8bd8fa8051fbb6207907820c"
     },
     ".github/workflows/windows-build.yml": {
-      "bytes": 6586,
-      "sha256": "a120adce265824eb46aa0e2e9fb9bf79a86122e89d47373185ebf5b92c1e82ff"
+      "bytes": 6596,
+      "sha256": "2022ca7c46dd3c61b7fe5b6d882af98adf27a35d9be798d1157d46e6483aefe1"
     },
     ".gitignore": {
       "bytes": 390,
@@ -38,8 +38,8 @@
       "sha256": "d1266ba7e98f1956717feebf5bdb0cdf4af6257f824cfada393e094e5e73e3a3"
     },
     "NOTICE.md": {
-      "bytes": 1696,
-      "sha256": "80155b2bc21b6fd85ceb86836bbb73632f12e15f299fa7bc93c55fc1cd34a6f3"
+      "bytes": 2457,
+      "sha256": "0c112a59a6d8bff7cd6975d748b55ed8c37f7b6cf9545706fee53586d7bb80df"
     },
     "README.md": {
       "bytes": 11837,
@@ -354,8 +354,8 @@
       "sha256": "0ba4c6fe1dc77ad5e595e96efde4d7e256b1dabbfba543be7258dfa4fb2c62c8"
     },
     "src/vorqeli_connect/app.py": {
-      "bytes": 111865,
-      "sha256": "9a551401fb0cebd103c3b696e78fbb521ce19f0da832873d0c0faa9359d462f5"
+      "bytes": 112590,
+      "sha256": "6963d871d28b4453c9a66c37ea7811d636460f79f9b12c73a23a5c1aa767b5df"
     },
     "src/vorqeli_connect/assets_manager.py": {
       "bytes": 20296,
@@ -442,8 +442,8 @@
       "sha256": "eeb93e199db16518575cda5ab159857c252b82a40e2e332720e9d651a286add9"
     },
     "src/vorqeli_connect/native_ui.py": {
-      "bytes": 44209,
-      "sha256": "b19b0c78ee0a5248407c2f757f460c9e6165cf1fa45d44742df75b4f9e7d1eb2"
+      "bytes": 44842,
+      "sha256": "48c727b6f284bf1fd1366779e6b07819ac6baaa72927c5631ab5d56d2c3bc1dd"
     },
     "src/vorqeli_connect/network_audit.py": {
       "bytes": 15192,
@@ -478,8 +478,8 @@
       "sha256": "ac505f75fc8503bcf243c28fd2c6289d253190ba69ff03ec210bb867049b4620"
     },
     "src/vorqeli_connect/redesign_ui.py": {
-      "bytes": 36607,
-      "sha256": "e016c432608888c3a7c86377eec8606f2ce05615c1dbc5a80709a449da5b0a67"
+      "bytes": 36680,
+      "sha256": "7fadf55fe4696f572004caea4f9efff4cecff8daedfa24c9fbee9434b238c437"
     },
     "src/vorqeli_connect/secret_storage.py": {
       "bytes": 3025,
@@ -494,8 +494,8 @@
       "sha256": "51e4925a6c1bca88064e7d9976467926acd273892401d29c6d2c0d33d3e21574"
     },
     "src/vorqeli_connect/support_report.py": {
-      "bytes": 2278,
-      "sha256": "909baa1d0ba431c25bfabdcefd9002782e98235b274f105329f550f35f3cdfe5"
+      "bytes": 2701,
+      "sha256": "2f3e829ac7506568d53fd240696e7e0f177b4e52f6cf17fd156650378fe6f323"
     },
     "src/vorqeli_connect/telegram_web_audit.py": {
       "bytes": 10654,
@@ -650,8 +650,8 @@
       "sha256": "c3977ef63ea05f24f9bd6380224524e5008c5e3788d379fa07f6a45c1e8d998b"
     },
     "tests/test_flowseal_v2_support.py": {
-      "bytes": 18579,
-      "sha256": "0b7e9cadabf1b905bf7bf22e2c14140d46be9b824dab209f890167d4a65bfbc8"
+      "bytes": 21352,
+      "sha256": "52256057c929968929c497a35699e260ac331bcbac3a64619b25cdafc386ec78"
     },
     "tests/test_geohide.py": {
       "bytes": 2038,

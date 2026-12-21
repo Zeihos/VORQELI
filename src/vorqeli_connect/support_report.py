@@ -6,11 +6,20 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from .config import Settings
 from .unified import ConnectionReport
-from .flowseal_alts import ALT_MODES
+from .flowseal_alts import ALL_ALT_MODES
+from .assets_manager import VERSION_TAG
 
 _SAFE_SCAN_STATES = {'Доступен', 'Нет ответа', 'Не проверено'}
 _SAFE_MODULE_STATES = {'on', 'off', 'error'}
 _SAFE_OVERALL_STATES = {'connected', 'partial', 'off', 'error'}
+
+
+def _safe_winws_version(settings: Settings) -> str:
+    """Report only a well-formed Flowseal tag or 'latest'; never free text."""
+    value = getattr(settings, 'winws_version', 'latest')
+    if isinstance(value, str) and (value == 'latest' or VERSION_TAG.fullmatch(value)):
+        return value
+    return 'unknown'
 
 
 def build_report(settings: Settings, status: ConnectionReport,
@@ -22,7 +31,8 @@ def build_report(settings: Settings, status: ConnectionReport,
         'captured_at': datetime.now(timezone.utc).isoformat(),
         'desired_enabled': bool(settings.desired_enabled),
         'launch_at_startup_requested': bool(settings.launch_at_startup),
-        'dpi_mode': settings.dpi_mode if settings.dpi_mode in (*ALT_MODES, 'alt_auto', 'fake', 'multisplit', 'auto') else 'unknown',
+        'winws_version': _safe_winws_version(settings),
+        'dpi_mode': settings.dpi_mode if settings.dpi_mode in (*ALL_ALT_MODES, 'alt_auto', 'fake', 'multisplit', 'auto') else 'unknown',
         'geohide_transport': settings.dns_mode if settings.dns_mode in ('plain', 'doh') else 'unknown',
         'components': {
             'dpi': {'enabled': bool(settings.connect_dpi),

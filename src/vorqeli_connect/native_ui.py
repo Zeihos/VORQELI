@@ -81,6 +81,21 @@ def diagnostic_result(name: str, value: str, fresh_names=None):
         return 'Ранее: ' + label, C['dim']
     return label, color
 
+def flowseal_v2_installed(app) -> bool:
+    """True only when the verified cached WinWS bundle is Flowseal 2.0.0.
+
+    Test doubles without ``_installed_bundle`` keep the pinned 1.10.4 view.
+    """
+    installed = getattr(app, '_installed_bundle', None)
+    if not callable(installed):
+        return False
+    try:
+        bundle = installed()
+    except (OSError, ValueError):
+        return False
+    return bool(bundle) and bundle[0] == '2.0.0'
+
+
 def history_events(app):
     all_items=recent_events(limit=100)
     current=getattr(app,'_native_history_filter','Все события')
@@ -399,8 +414,8 @@ class Scene:
                  'Частично запущено' if status == 'partial' else
                  'Ошибка подключения' if status == 'error' else 'Не подключено',
                  38,'text',True)
-        self.txt(373,463,'Программа управляет локальными процессами, а не обещает доступность сайтов.',
-                 16,'muted',width=720)
+        self.txt(373,463,'Локальные процессы: программа не обещает доступность сайтов.',
+                 16,'muted',width=1080)
         self.txt(372,510,'WINWS  +  TG-WS-PROXY',15,'dim',True)
         action = ('ОТКЛЮЧАЕМ…' if disconnecting else
                   'ОТМЕНИТЬ ПОДКЛЮЧЕНИЕ' if desired and busy else
@@ -414,9 +429,10 @@ class Scene:
         started = sum(getattr(report,k,'off') == 'on' for k in chosen)
         self.txt(1270,496,f'Запущено модулей: {started} / {len(chosen)}',
                  14,'muted',anchor='center')
+        alt_range = 'ALT1–ALT14' if flowseal_v2_installed(self.app) else 'ALT1–ALT13'
         modules = (
             ('01','WINWS  /  DPI','dpi','Flowseal zapret',
-             'Профили ALT1–ALT13, IPSet и игровой фильтр.'),
+             f'Профили {alt_range}, IPSet и игровой фильтр.'),
             ('02','TELEGRAM  /  PROXY','telegram','Flowseal tg-ws-proxy',
              'Локальное подключение Telegram Desktop.'),
         )
@@ -569,7 +585,8 @@ class Scene:
         self.pill((1210,266,1450,313),'v'+VERSION,'cyan')
         self.txt(406,427,'Исходный код и информация о лицензиях доступны в GitHub',16,'muted')
         self.txt(364,510,'Сетевые компоненты',25,'text',True)
-        for i,(title,key,details) in enumerate((('WinWS / DPI','dpi','Стратегии ALT1–ALT13'),('Telegram','telegram','Локальный MTProto'))):
+        alt_range = 'ALT1–ALT14' if flowseal_v2_installed(self.app) else 'ALT1–ALT13'
+        for i,(title,key,details) in enumerate((('WinWS / DPI','dpi','Стратегии '+alt_range),('Telegram','telegram','Локальный MTProto'))):
             left=344+i*573
             self.card((left,559,left+560,777),title,details)
             active=getattr(self.report,key,'off')=='on'
@@ -584,8 +601,8 @@ class Scene:
         rows=[
             (('Автозапуск с Windows','Запускать при входе в систему','launch_at_startup'),
              ('WinWS / DPI','Flowseal zapret · профили ALT','connect_dpi')),
-            (('Восстановление режима','Сохранять выбор включения между запусками','restore_last_mode'),
-             ('Telegram MTProto','Flowseal tg-ws-proxy · локальный прокси','connect_telegram')),
+            (('Восстановление режима','Сохранять выбор между запусками','restore_last_mode'),
+             ('Telegram MTProto','Flowseal tg-ws-proxy · MTProto','connect_telegram')),
             (('Сворачивать в трей','Оставлять соединение при закрытии окна','minimize_to_tray'),None),
             (('Запуск от администратора','Запрашивать UAC для WinWS','admin_on_launch'),None),
         ]
@@ -635,8 +652,9 @@ class Scene:
                      15,'muted')
             self.txt(1001,655,'правила или настройки адаптеров.',15,'muted')
         self.rr((344,772,1490,924),'surface2','edge',19)
-        self.txt(378,793,'Стратегии подключения',24,'text',True)
-        self.txt(379,840,'AUTO ALT1–ALT13 · профили · Game Filter · IPSet',15,'muted',width=330)
+        self.txt(378,797,'Стратегии WinWS',22,'text',True)
+        alt_range = 'ALT1–ALT14' if flowseal_v2_installed(self.app) else 'ALT1–ALT13'
+        self.txt(379,840,f'AUTO {alt_range} · профили · Game Filter · IPSet',15,'muted',width=330)
         version=str(getattr(self.settings,'winws_version','latest'))
         version_label='последняя (авто)' if version=='latest' else version
         auto_update=bool(getattr(self.settings,'flowseal_update_check',True))

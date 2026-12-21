@@ -425,3 +425,67 @@ def test_ipset_loaded_uses_verified_backup_when_shipped_list_is_sentinel(tmp_pat
     ctrl._dpi_spec(bundle, 'alt1')
     assert seen and seen[0][2]['ipset_override'] == backup
 
+
+
+def test_native_ui_alt_captions_follow_installed_bundle_kind(monkeypatch):
+    """2.0.0 captions show ALT1–ALT14; 1.10.4 / test doubles keep ALT1–ALT13."""
+    from vorqeli_connect import native_ui as ui
+    from test_native_ui_v401 import FakeApp
+
+    monkeypatch.setattr(ui.Scene, 'logo', lambda *args: True)
+    monkeypatch.setattr(ui.Scene, 'brand_icon', lambda *args: True)
+    shown = []
+    old = ui.Scene.txt
+
+    def watch(self, x, y, value, *args, **kwargs):
+        shown.append(str(value))
+        return old(self, x, y, value, *args, **kwargs)
+
+    monkeypatch.setattr(ui.Scene, 'txt', watch)
+
+    def render(page, v2):
+        shown.clear()
+        app = FakeApp()
+        if v2:
+            app._installed_bundle = lambda: ('2.0.0', Path('bundle'))
+        app.selected_page = page
+        ui.draw(app)
+        return list(shown)
+
+    for page, key, tail in (('Главная', 'Профили ALT1', '–ALT13'),
+                            ('О проекте', 'Стратегии ALT1', '–ALT13'),
+                            ('Сеть и стратегии', 'Выбрано: AUTO ALT1', '–13')):
+        v1 = render(page, False)
+        v2 = render(page, True)
+        assert any(key + tail in text for text in v1), (page, v1)
+        assert any(key + tail.replace('13', '14') in text for text in v2), (page, v2)
+        assert not any(key + tail.replace('13', '14') in text for text in v1), (page, v1)
+
+    # Network grid itself stays 13 buttons for 1.10.4 and adds ALT14 for 2.0.0.
+    app = FakeApp()
+    app.selected_page = 'Сеть и стратегии'
+    ui.draw(app)
+    labels = [label for _, _, label in app._controls]
+    assert 'ALT13' in labels and 'ALT14' not in labels
+    app = FakeApp()
+    app._installed_bundle = lambda: ('2.0.0', Path('bundle'))
+    app.selected_page = 'Сеть и стратегии'
+    ui.draw(app)
+    labels = [label for _, _, label in app._controls]
+    assert 'ALT13' in labels and 'ALT14' in labels and 'АВТО 1–14' in labels
+
+
+def test_support_report_reports_version_and_alt14():
+    from vorqeli_connect.support_report import build_report
+    from vorqeli_connect.unified import ConnectionReport
+
+    r = build_report(Settings(winws_version='2.0.0', dpi_mode='alt14'),
+                     ConnectionReport('connected', 'on', 'on', 'off'), [], '0.41.0')
+    assert r['winws_version'] == '2.0.0'
+    assert r['dpi_mode'] == 'alt14'
+    assert build_report(Settings(), ConnectionReport('off', 'off', 'off', 'off'),
+                        [], '0.41.0')['winws_version'] == 'latest'
+    bad = Settings()
+    bad.winws_version = '2.0.0; rm -rf'
+    assert build_report(bad, ConnectionReport('off', 'off', 'off', 'off'),
+                        [], '0.41.0')['winws_version'] == 'unknown'

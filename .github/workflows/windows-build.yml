@@ -49,7 +49,7 @@ jobs:
         run: python -m pytest -q
 
       # Parse the actual SHA-256 verified upstream ZIP; never execute WinWS.
-      - name: Verify all official Flowseal 1.10.4 profiles without launching drivers
+      - name: Verify all official Flowseal 1.10.4 and 2.0.0 profiles without launching drivers
         run: python scripts/verify_official_flowseal_profiles.py
 
       - name: Verify GeoHide HOSTS release guard (read-only temp files)

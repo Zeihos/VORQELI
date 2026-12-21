@@ -549,7 +549,7 @@ class ConnectApp(tk.Tk):
                        + (' (HTTPS-проба)' if self.settings.dpi_mode == 'alt_auto' else ' · выбран'))
         cards=[('DPI / WINWS','01','dpi',self.settings.connect_dpi,dpi_caption),
                ('TELEGRAM','02','telegram',self.settings.connect_telegram,'Локальный MTProto-прокси'),
-               ('GEOHIDE + FLOWSEAL HOSTS','03','dns',self.settings.connect_dns,'Управляемый HOSTS')]
+               ('HOSTS · ОЧИСТКА','03','dns',self.settings.connect_dns,'Только восстановление прежних правил')]
         cw=(right-x-28)//3
         for i,(title,num,key,enabled,description) in enumerate(cards):
             sx=x+i*(cw+14)
@@ -633,29 +633,31 @@ class ConnectApp(tk.Tk):
                           eyebrow='VORQELI  /  ПАРАМЕТРЫ')
         span=right-x
         split=x+int(span*.56)
+        alt_modes = self._active_alt_modes()
+        alt_range = 'ALT1–14' if alt_modes is not ALT_MODES else 'ALT1–13'
         self._text(x+30,272,'СТРАТЕГИЯ DPI',10,VIOLET,weight='bold')
         self._text(x+30,297,'Сначала ALT2, ALT6, ALT11… · HTTPS не гарантирует обход.',10,SECONDARY)
-        self._place_button(right-370,268,'АВТО · ALT1–13',
+        self._place_button(right-370,268,'АВТО · '+alt_range,
                            lambda:self._set_dpi_mode('alt_auto'),
                            accent=self.settings.dpi_mode=='alt_auto',width=173,height=44,size=9,
                            disabled=self.running_job)
-        chosen=(self.settings.dpi_mode.upper() if self.settings.dpi_mode in ALT_MODES
+        chosen=(self.settings.dpi_mode.upper() if self.settings.dpi_mode in alt_modes
                 else 'ВЫБРАТЬ ALT')
         self._place_button(right-182,268,chosen+'  ▾',self._show_alt_picker,
-                           accent=self.settings.dpi_mode in ALT_MODES,width=170,height=44,size=10,
+                           accent=self.settings.dpi_mode in alt_modes,width=170,height=44,size=10,
                            disabled=self.running_job)
         self._text(x+28,390,'КОМПОНЕНТЫ',10,VIOLET,weight='bold')
         self._text(split,390,'ПОВЕДЕНИЕ',10,VIOLET,weight='bold')
         for j,(title,key,subtitle) in enumerate([
             ('DPI / Flowseal','connect_dpi','WinWS · обход DPI'),
             ('Telegram MTProto','connect_telegram','Локальный прокси Telegram Desktop'),
-            ('GeoHide + Flowseal HOSTS','connect_dns','Управляемый системный HOSTS'),
+            ('Очистка прежних HOSTS','connect_dns','Только восстановление старых правил'),
         ]):
             self._toggle(x+31,421+j*66,title,getattr(self.settings,key),
                          lambda k=key:self._toggle_setting(k),info=subtitle,
                          width=int(span*.55)-145)
         self._text(x+31,602,'GEOHIDE + FLOWSEAL · HOSTS',10,VIOLET,weight='bold')
-        self._text(x+31,622,'Одна кнопка; системный DNS не изменяется.',9,SECONDARY)
+        self._text(x+31,622,'Только очистка прежних правил по явному действию.',9,SECONDARY)
         self._toggle(split,421,'Автозапуск Windows',self.settings.launch_at_startup,
                      lambda:self._toggle_setting('launch_at_startup'),
                      info='При входе восстановить выбранный режим',width=int(span*.44)-141)
@@ -665,7 +667,7 @@ class ConnectApp(tk.Tk):
                            width=int(span*.39),height=43,size=9)
         self._place_button(split,634,'HOSTS · ДОПОЛНИТЕЛЬНО',self._show_hosts_manager,
                            width=int(span*.39),height=38,size=9)
-        # No overlapping footer: the GeoHide transport controls must remain
+        # No overlapping footer: the HOSTS/DNS recovery controls must remain
         # unobstructed at the supported 710px logical minimum height.
 
     def _draw_about(self,x,right,h):
@@ -678,8 +680,8 @@ class ConnectApp(tk.Tk):
             ('Платформа','Windows 10 / 11'),
             ('DPI','Flowseal / zapret-discord-youtube'),
             ('Telegram','Flowseal / tg-ws-proxy'),
-            ('HOSTS','GeoHide RU + Flowseal, без смены DNS'),
-            ('Релиз','Preview · совместная работа требует проверки'),
+            ('HOSTS','Очистка прежних правил, без смены DNS'),
+            ('Релиз','Release Candidate · проверка на разных сетях'),
         ]):
             y=445+j*38
             self._text(x+33,y,label,10,SECONDARY)
@@ -748,7 +750,9 @@ class ConnectApp(tk.Tk):
         tk.Label(window,text='Смена применяется после переподключения. Рейтинг зависит от сети.',
                  bg='#111629',fg=SECONDARY,font=('Segoe UI',10),padx=18).grid(
                      row=1,column=0,columnspan=4,sticky='w')
-        for i,mode in enumerate(ALT_PRIORITY):
+        alt_modes = self._active_alt_modes()
+        priority = ALT_PRIORITY_V2 if alt_modes is ALL_ALT_MODES else ALT_PRIORITY
+        for i,mode in enumerate(priority):
             def choose(value=mode):
                 self._set_dpi_mode(value)
                 window.destroy()
@@ -759,7 +763,7 @@ class ConnectApp(tk.Tk):
                       borderwidth=0).grid(row=2+i//4,column=i%4,padx=7,pady=7)
         tk.Label(window,text='ALT5 оставлен последним: upstream отмечает его как не рекомендуемый.',
                  bg='#111629',fg=SECONDARY,font=('Segoe UI',9),pady=13).grid(
-                     row=6,column=0,columnspan=4)
+                     row=2+(len(priority)+3)//4,column=0,columnspan=4)
         window.grab_set()
 
     def _show_hosts_manager(self):
@@ -983,6 +987,14 @@ class ConnectApp(tk.Tk):
         from .assets_manager import resolve_release
         version = getattr(self.settings, 'winws_version', 'latest')
         return resolve_release(version)
+
+    def _active_alt_modes(self) -> tuple[str, ...]:
+        """ALT range of the verified Flowseal bundle (1.10.4 unless 2.0.0 cached)."""
+        try:
+            installed = self._installed_bundle()
+        except (OSError, ValueError):
+            installed = None
+        return ALL_ALT_MODES if installed and installed[0] == '2.0.0' else ALT_MODES
 
     def _installed_bundle(self) -> tuple[str, Path] | None:
         """Return (bundle kind, path) only for a verified cached Flowseal release."""

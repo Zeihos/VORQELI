@@ -403,7 +403,7 @@ class Painter:
         self.txt(52,bottom+15,'Соединение активно' if state=='connected' else
                  'Часть модулей' if state=='partial' else 'Требует внимания' if state=='error'
                  else 'Режим ожидания',10,bold=True)
-        self.txt(36,bottom+43,'WinWS  ·  Telegram  ·  DNS',9,MUTED)
+        self.txt(36,bottom+43,'WinWS  ·  Telegram  ·  HOSTS',9,MUTED)
         self.txt(35,bottom+70,'v'+VERSION+'   /   Windows 10 · 11',9,DIM)
         self.txt(self.x,29,'VORQELI   /   NETWORK CONTROL',10,MUTED,bold=True)
         self.dot(self.r-128,41,status_tone(state),4)
@@ -445,8 +445,8 @@ class Painter:
         cw=(self.cw-24)//3
         cards=[('DPI / WinWS','dpi','dpi','Стратегия: '+strategy,a.settings.connect_dpi),
                ('Telegram','telegram','telegram','MTProto / прокси',a.settings.connect_telegram),
-               ('GeoHide DNS','dns','dns','DoH · HTTPS' if a.settings.dns_mode=='doh' else
-                'IPv4 DNS · Windows',a.settings.connect_dns)]
+               ('HOSTS · очистка','dns','dns','Только прежние правила',
+                a.settings.connect_dns)]
         for i,(name,kind,key,detail,enabled) in enumerate(cards):
             xx=hx+i*(cw+12)
             self.icon(xx+16,404,kind,43)
@@ -545,7 +545,7 @@ class Painter:
         self.badge(self.r-129,226,'v'+VERSION,tone='active',width=103)
         self.txt(self.x+24,373,'КАНАЛЫ И ДОКУМЕНТАЦИЯ',10,BLUE_BRIGHT,bold=True)
         links=(('Исходный код','github','https://github.com/Zeihos/VORQELI'),
-               ('GeoHide DNS','dns','https://geohide.ru/'),
+               ('GeoHide (сайт)','dns','https://geohide.ru/'),
                ('Обновления','history',None))
         bw=(self.cw-66)//3
         for i,(name,kind,url) in enumerate(links):
@@ -557,7 +557,7 @@ class Painter:
             self.button(xx+57,429,max(51,bw-69),38,name,callback,small=True)
         self.txt(self.x+26,557,'КОМПОНЕНТЫ ПРИЛОЖЕНИЯ',10,BLUE_BRIGHT,bold=True)
         for j,(name,detail) in enumerate((('WinWS / Flowseal','DPI-обход'),
-                ('Telegram MTProto','Локальный прокси'),('GeoHide DNS','Сторонний DNS-провайдер'))):
+                ('Telegram MTProto','Локальный прокси'),('Очистка HOSTS','Восстановление прежних правил'))):
             yy=575+j*23
             if yy>self.h-83:break
             self.dot(self.x+34,yy+6,GREEN,4)
@@ -581,18 +581,18 @@ class Painter:
         self.txt(rx,215,'КОМПОНЕНТЫ',10,BLUE_BRIGHT,bold=True)
         modules=(('Обход DPI / WinWS','Обход ограничений','connect_dpi'),
                  ('Telegram MTProto','Локальный прокси Desktop','connect_telegram'),
-                 ('GeoHide DNS','Системное разрешение DNS','connect_dns'))
+                 ('Очистка прежних HOSTS','Только восстановление, без DNS','connect_dns'))
         for i,(name,desc,key) in enumerate(modules):
             self.preference(rx,252+i*84,rw,name,desc,getattr(a.settings,key),
                             lambda k=key:a._toggle_setting(k),last=i==2)
         self.icon(self.x+24,self.h-141,'settings',48)
         self.txt(self.x+88,self.h-140,'Сеть и стратегии DPI',15,bold=True)
-        self.txt(self.x+88,self.h-109,'13 профилей · GeoHide DNS · HOSTS · восстановление',9,MUTED)
+        self.txt(self.x+88,self.h-109,'ALT-профили WinWS · очистка HOSTS · диагностика',9,MUTED)
         self.button(self.r-209,self.h-137,182,47,'ОТКРЫТЬ  →',lambda:a._page('Сеть и стратегии'),primary=True)
 
     def advanced(self):
         a=self.app
-        self.header('Сеть и стратегии DPI','ALT1–ALT13, GeoHide DNS и инструменты восстановления',eyebrow='06  /  ПАРАМЕТРЫ СЕТИ')
+        self.header('Сеть и стратегии DPI','ALT-профили WinWS и очистка прежних правил HOSTS',eyebrow='06  /  ПАРАМЕТРЫ СЕТИ')
         left=int(self.cw*.636)
         lx=self.x+23;rx=self.x+left+25
         lw=left-38;rw=self.r-rx-17
@@ -610,17 +610,17 @@ class Painter:
                         mode.upper(),lambda m=mode:a._set_dpi_mode(m),selected=chosen==mode,small=True)
         self.badge(lx,463,'Автоматический режим' if chosen=='alt_auto' else chosen.upper()+' выбран',
                    tone='positive' if chosen=='alt_auto' else 'active',width=217)
-        self.txt(rx,213,'GEOHIDE DNS',10,BLUE_BRIGHT,bold=True)
+        self.txt(rx,213,'ОЧИСТКА ПРЕЖНИХ HOSTS',10,BLUE_BRIGHT,bold=True)
         self.icon(rx,248,'dns',39)
-        self.txt(rx+53,252,'Системный DNS',12,bold=True)
-        self.txt(rx,305,'ТРАНСПОРТ',9,DIM,bold=True)
+        self.txt(rx+53,252,'Восстановление',12,bold=True)
+        self.txt(rx,305,'СТАТУС',9,DIM,bold=True)
         sw=(rw-7)//2
         self.button(rx,333,sw,42,'IPv4 DNS',lambda:a._set_dns_mode('plain'),
                     selected=a.settings.dns_mode=='plain',disabled=a.settings.desired_enabled,small=True)
         self.button(rx+sw+7,333,sw,42,'DoH / HTTPS',lambda:a._set_dns_mode('doh'),
                     selected=a.settings.dns_mode=='doh',disabled=a.settings.desired_enabled,small=True)
-        self.txt(rx,402,'DoH зависит от поддержки Windows.',9,MUTED,width=rw)
-        self.txt(rx,426,'Переключение после отключения.',9,DIM,width=rw)
+        self.txt(rx,402,'Новые подключения не меняют DNS.',9,MUTED,width=rw)
+        self.txt(rx,426,'Только явное восстановление.',9,DIM,width=rw)
         self.txt(self.x+24,553,'СЕТЕВЫЕ ИНСТРУМЕНТЫ',10,BLUE_BRIGHT,bold=True)
         self.txt(self.x+24,577,'Параметры WinWS задаются выбранным профилем Flowseal.',9,MUTED)
         bw=(self.cw-64)//3
