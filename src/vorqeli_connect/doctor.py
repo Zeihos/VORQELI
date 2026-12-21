@@ -61,7 +61,10 @@ def startup_registration() -> str:
 
 
 def collect_report(settings: Settings | None = None) -> dict:
-    from .assets_manager import engine_cache_root, engine_integrity, ZAPRET_TAG
+    from .assets_manager import (ENGINE_MANIFEST, KNOWN_RELEASES, VERSION_TAG,
+                                 ZAPRET_SHA256, ZAPRET_TAG, engine_cache_root,
+                                 engine_integrity, latest_release)
+    import re
     from .startup import is_admin
     from .geohide import STATE_FILE
     from .geohide_doh import DOH_STATE_FILE
@@ -69,19 +72,44 @@ def collect_report(settings: Settings | None = None) -> dict:
     from .config import off_intent_path
     if settings is None:
         settings = load_settings()
-    root = engine_cache_root() / ('zapret-' + ZAPRET_TAG)
+    version = getattr(settings, 'winws_version', 'latest')
+    if not isinstance(version, str) or (version != 'latest' and not VERSION_TAG.fullmatch(version)):
+        version = 'latest'
+    if version == 'latest':
+        try:
+            version = latest_release()[0]
+        except ValueError:
+            version = ZAPRET_TAG
+    cache = engine_cache_root()
+    if version == ZAPRET_TAG:
+        root = cache / ('zapret-' + ZAPRET_TAG)
+        expected_sha = ZAPRET_SHA256
+    else:
+        root = cache / ('zapret-' + version)
+        expected_sha = KNOWN_RELEASES.get(version, (None, ZAPRET_SHA256))[1]
+        if version not in KNOWN_RELEASES:
+            # A catalog-only release: the SHA-256 is recorded in the manifest
+            # written right after GitHub digest verification.
+            try:
+                recorded = json.loads(
+                    (root / ENGINE_MANIFEST).read_text(encoding='utf-8')).get('archive_sha256')
+                if isinstance(recorded, str) and re.fullmatch(r'[0-9a-f]{64}', recorded):
+                    expected_sha = recorded
+            except (OSError, ValueError, AttributeError):
+                pass
     return create_report(
         settings,
         is_windows=os.name == 'nt',
         admin=is_admin(),
         tray_available=importlib.util.find_spec('pystray') is not None,
         telegram_available=proxy_available(),
-        dpi_available=(root / 'bin/winws.exe').is_file() and
+        dpi_available=((root / 'bin/winws.exe').is_file() or
+                       (root / 'bin/winws2.exe').is_file()) and
                       (root / 'lists/list-general.txt').is_file() and
                       (root / 'LICENSE.txt').is_file(),
         dns_backup_present=STATE_FILE.is_file() or DOH_STATE_FILE.is_file(),
         doh_recovery_pending=DOH_STATE_FILE.is_file(),
-        dpi_integrity=engine_integrity(root),
+        dpi_integrity=engine_integrity(root, release_sha=expected_sha),
         startup_mode=startup_registration(),
         off_intent_guard=off_intent_path().exists(),
     )

@@ -21,7 +21,7 @@ from typing import Callable
 from . import __version__ as VERSION
 from .diagnostics import SERVICES
 from .event_log import recent_events
-from .flowseal_alts import ALT_MODES
+from .flowseal_alts import ALT_MODES, ALL_ALT_MODES
 from .history import load_history
 
 W, H = 1536, 1024
@@ -635,8 +635,21 @@ class Scene:
                      15,'muted')
             self.txt(1001,655,'правила или настройки адаптеров.',15,'muted')
         self.rr((344,772,1490,924),'surface2','edge',19)
-        self.txt(378,799,'Стратегии подключения',28,'text',True)
-        self.txt(379,847,'AUTO ALT1–ALT13 · ручные профили · Game Filter · IPSet',18,'muted')
+        self.txt(378,793,'Стратегии подключения',24,'text',True)
+        self.txt(379,840,'AUTO ALT1–ALT13 · профили · Game Filter · IPSet',15,'muted',width=330)
+        version=str(getattr(self.settings,'winws_version','latest'))
+        version_label='последняя (авто)' if version=='latest' else version
+        auto_update=bool(getattr(self.settings,'flowseal_update_check',True))
+        def cycle_version():
+            callback=getattr(self.app,'_cycle_winws_version',None)
+            if callable(callback):
+                callback()
+        self.button((716,801,980,890),'WinWS: '+version_label,cycle_version,
+                    kind='secondary',size=16)
+        self.button((990,801,1188,890),
+                    'Автообновление: '+('вкл' if auto_update else 'выкл'),
+                    lambda:self.app._toggle_setting('flowseal_update_check'),
+                    kind='secondary',size=14)
         self.button((1200,801,1464,890),'НАСТРОИТЬ  →',
                     lambda:self.app._page('Сеть и стратегии'),size=19)
 
@@ -665,11 +678,19 @@ class Scene:
         self.header(6,'WinWS и Telegram','Только два движка Flowseal. Без GeoHide, DNS и HOSTS.')
         self.card((344,242,995,717),'WinWS / DPI','Автовыбор или фиксированный профиль')
         mode=str(self.settings.dpi_mode)
-        self.button((780,314,966,368),'АВТО 1–13',
+        installed=getattr(self.app,'_installed_bundle',None)
+        kind=None
+        if callable(installed):
+            try: kind=(installed() or (None,None))[0]
+            except (OSError,ValueError): kind=None
+        v2=kind=='2.0.0'
+        modes=ALL_ALT_MODES if v2 else ALT_MODES
+        auto_label='АВТО 1–14' if v2 else 'АВТО 1–13'
+        self.button((780,314,966,368),auto_label,
                     lambda:self.app._set_dpi_mode('alt_auto'),
                     kind='primary' if mode=='alt_auto' else 'secondary',size=16)
         self.txt(369,379,'ВЫБОР ПРОФИЛЯ',15,'muted',True)
-        for i,m in enumerate(ALT_MODES):
+        for i,m in enumerate(modes):
             row,col=divmod(i,7)
             x=370+col*87; y=416+row*75
             self.button((x,y,x+79,y+58),m.upper(),
@@ -682,7 +703,7 @@ class Scene:
             self.button((x,562,x+197,621),legacy.upper(),
                         lambda m=legacy:self.app._set_dpi_mode(m),
                         kind='primary' if mode==legacy else 'secondary',size=15)
-        self.txt(787,580,'Выбрано: '+('AUTO ALT1–13' if mode=='alt_auto' else mode.upper()),
+        self.txt(787,580,'Выбрано: '+('AUTO '+('ALT1–14' if v2 else 'ALT1–13') if mode=='alt_auto' else mode.upper()),
                  14,'muted',True,width=170)
         self.button((370,643,690,700),'ДРУГИЕ ПРОФИЛИ',
                     lambda:self.app._show_extra_profiles(),kind='secondary',size=15)

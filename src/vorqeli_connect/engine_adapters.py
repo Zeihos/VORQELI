@@ -12,12 +12,17 @@ import re
 import shutil
 import socket
 from urllib.parse import urlencode
-from .flowseal_alts import ALT_MODES, EXTRA_PROFILE_FILES, build_alt_arguments
+from .flowseal_alts import (
+    ALL_ALT_MODES, ALT_MODES, EXTRA_PROFILE_FILES, EXTRA_PROFILE_FILES_V2,
+    PROFILE_TABLES, build_alt_arguments, detect_bundle_kind,
+)
 
 
+_V2_ONLY_MODES = (set(ALL_ALT_MODES) - set(ALT_MODES)) | (
+    set(EXTRA_PROFILE_FILES_V2) - set(EXTRA_PROFILE_FILES))
 VALID_DPI_MODES = {"fake": "fake", "multisplit": "multisplit",
-                   **{mode: mode for mode in ALT_MODES},
-                   **{mode: mode for mode in EXTRA_PROFILE_FILES}}
+                   **{mode: mode for mode in ALL_ALT_MODES},
+                   **{mode: mode for mode in EXTRA_PROFILE_FILES_V2}}
 
 
 @dataclass(frozen=True)
@@ -45,17 +50,22 @@ def build_dpi_spec(folder: str | Path, mode: str = "fake", *,
     root = _bundle_dir(folder)
     if mode not in VALID_DPI_MODES:
         raise ValueError("Неизвестная DPI-стратегия")
-    executable = root / "bin" / "winws.exe"
+    kind = detect_bundle_kind(root)
+    executable = root / "bin" / PROFILE_TABLES[kind]['engine']
     hostlist = root / "lists" / "list-general.txt"
     if not executable.is_file() or not hostlist.is_file():
-        raise ValueError("Не найдены bin/winws.exe и lists/list-general.txt")
+        raise ValueError("Не найдены bin/winws.exe (или bin/winws2.exe) и lists/list-general.txt")
     if not (root / "LICENSE.txt").is_file():
         raise ValueError("Нет LICENSE.txt: выберите оригинальный пакет Flowseal")
-    if mode in ALT_MODES or mode in EXTRA_PROFILE_FILES:
+    if mode in _V2_ONLY_MODES and kind != '2.0.0':
+        raise ValueError("Профиль доступен только в Flowseal 2.0.0 (winws2.exe)")
+    if mode in ALL_ALT_MODES or mode in EXTRA_PROFILE_FILES_V2:
         return LaunchSpec((str(executable), *build_alt_arguments(
             root, mode, game_mode=game_mode, game_tcp_ports=game_tcp_ports,
             game_udp_ports=game_udp_ports, ipset_override=ipset_override)),
                           root / "bin", f"Flowseal {mode.upper()}")
+    if kind != '1.10.4':
+        raise ValueError("Прямые стратегии fake/multisplit доступны только в Flowseal 1.10.4 (winws.exe)")
     args = [str(executable), "--wf-tcp=80,443", "--filter-tcp=80,443",
             f"--hostlist={hostlist}", f"--dpi-desync={mode}"]
     if mode == "fake":

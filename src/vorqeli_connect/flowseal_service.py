@@ -36,11 +36,26 @@ FLOWSEAL_VERSION_URL = (
 )
 
 
-def prepare_ipset_override(mode: str, directory) -> 'Path | None':
-    """Create isolated, deterministic IPSet variants outside the verified engine.
+def _uses_upstream_sentinel(path) -> bool:
+    """Mirror service.bat :ipset_switch_status (sentinel -> 'none')."""
+    try:
+        from pathlib import Path
+        path = Path(path)
+        if path.is_symlink() or not path.is_file():
+            return False
+        return IPSET_NONE_CIDR.encode('ascii') in path.read_bytes()
+    except OSError:
+        return False
 
-    loaded: use original validated Flowseal list; any: empty list;
-    none: Flowseal's documented non-routable sentinel. Never edit zip contents.
+
+def prepare_ipset_override(mode: str, directory, *, bundle=None) -> 'Path | None':
+    """Return the IPSet list to pass to WinWS, without editing the engine.
+
+    Flowseal ships `lists/ipset-all.txt` with the non-routable sentinel and
+    keeps the real list in `lists/ipset-all.txt.backup` (service.bat switches
+    between them; VORQELI never runs it). For mode 'loaded' the verified
+    backup is passed directly when the shipped list is the sentinel; otherwise
+    the original file is used. 'any' is an empty list, 'none' is the sentinel.
     """
     from pathlib import Path
     import os
@@ -48,6 +63,12 @@ def prepare_ipset_override(mode: str, directory) -> 'Path | None':
     if mode not in IPSET_MODES:
         raise ValueError('Неизвестный режим IPSet')
     if mode == 'loaded':
+        if bundle is not None:
+            lists = Path(bundle) / 'lists'
+            backup = lists / 'ipset-all.txt.backup'
+            if (_uses_upstream_sentinel(lists / 'ipset-all.txt') and
+                    backup.is_file() and not backup.is_symlink()):
+                return backup
         return None
     root = Path(directory)
     if root.is_symlink() or (root.exists() and not root.is_dir()):

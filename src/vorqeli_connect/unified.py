@@ -17,7 +17,7 @@ from .config import APP_DIR, Settings, save_settings
 from .engine_adapters import build_dpi_spec, port_is_free, port_is_listening
 from .engine_processes import EngineProcess
 from .smart_dpi import select_strategy, SelectionCancelled
-from .flowseal_alts import ALT_PRIORITY
+from .flowseal_alts import ALT_PRIORITY, ALT_PRIORITY_V2, detect_bundle_kind
 from .flowseal_service import prepare_ipset_override
 from .geohide import enable_dns, restore_dns, STATE_FILE
 from .geohide_doh import enable_geo_dns, restore_geo_dns, DOH_STATE_FILE
@@ -82,10 +82,10 @@ class UnifiedController:
             self._cancel.clear()
 
     def _dpi_spec(self, bundle: Path, mode: str):
-        if self.settings.game_filter_mode == 'disabled' and self.settings.ipset_mode == 'loaded':
-            return build_dpi_spec(bundle, mode)
         override = prepare_ipset_override(
-            self.settings.ipset_mode, APP_DIR / 'flowseal-ipset')
+            self.settings.ipset_mode, APP_DIR / 'flowseal-ipset', bundle=bundle)
+        if self.settings.game_filter_mode == 'disabled' and override is None:
+            return build_dpi_spec(bundle, mode)
         return build_dpi_spec(bundle, mode,
                               game_mode=self.settings.game_filter_mode,
                               game_tcp_ports=self.settings.game_tcp_ports,
@@ -116,11 +116,22 @@ class UnifiedController:
                 if self.settings.connect_dpi:
                     try:
                         self._send('Подготавливаем DPI-движок…')
-                        bundle = self.assets(progress=self._send)
+                        version = getattr(self.settings, 'winws_version', 'latest')
+                        try:
+                            bundle = self.assets(progress=self._send, version=version)
+                        except TypeError:
+                            # Only the default selection may fall back to a
+                            # legacy two-keyword double. An explicit version
+                            # must never be silently downgraded.
+                            if version not in ('latest', None):
+                                raise
+                            bundle = self.assets(progress=self._send)
                         if self._cancel.is_set():
                             return self._cancelled()
+                        priority = (ALT_PRIORITY_V2 if detect_bundle_kind(bundle) == '2.0.0'
+                                    else ALT_PRIORITY)
                         if self.settings.dpi_mode in ('auto', 'alt_auto'):
-                            if self.dpi.running and self.active_dpi_mode in ALT_PRIORITY:
+                            if self.dpi.running and self.active_dpi_mode in priority:
                                 # A partial Telegram/HOSTS outage must not restart
                                 # an already healthy, owned WinWS child process.
                                 # Preserve the actual strategy selected earlier.
@@ -140,7 +151,7 @@ class UnifiedController:
                                     start=launch, stop=self.dpi.stop,
                                     running=lambda: self.dpi.running,
                                     cancelled=self._cancel.is_set, progress=self._send,
-                                    profiles=ALT_PRIORITY)
+                                    profiles=priority)
                                 self.active_dpi_mode = result.active_mode
                                 if result.warning:
                                     warnings.append(result.warning)

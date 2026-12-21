@@ -1,5 +1,5 @@
 {
-  "file_count": 230,
+  "file_count": 231,
   "files": {
     ".gitattributes": {
       "bytes": 99,
@@ -26,8 +26,8 @@
       "sha256": "f49cb8c6b61accfd8d619d7f3748f1f166cf5c95bfbc38a7c807985774fcf753"
     },
     "CHANGELOG.md": {
-      "bytes": 36766,
-      "sha256": "bac9da47502fec0bc21821109a3eed3be8d7303856aab0be60329afe3d599b1b"
+      "bytes": 38880,
+      "sha256": "e7201576b71f4b8b1125f29f4713833ddc2329759ee2c72e6989e339161ec064"
     },
     "CONTRIBUTING.md": {
       "bytes": 3456,
@@ -42,8 +42,8 @@
       "sha256": "80155b2bc21b6fd85ceb86836bbb73632f12e15f299fa7bc93c55fc1cd34a6f3"
     },
     "README.md": {
-      "bytes": 11548,
-      "sha256": "b8011d9c87744c620cbb35cef2a2cdaeedb42d5d899484f569fa6d9a575f7401"
+      "bytes": 11837,
+      "sha256": "a588cfd7bace01e0bdec046d9f171213bcb5e3346e07139f7b034cb699d6b6d5"
     },
     "SECURITY.md": {
       "bytes": 2814,
@@ -82,8 +82,8 @@
       "sha256": "503bbebe274e39b9c9272f6307b1a2e011a095b288a1115a1dc80381a5290926"
     },
     "docs/DESIGN_SYSTEM.md": {
-      "bytes": 5677,
-      "sha256": "a14a93d9498c8454cb01e0192d1c5723f614feefad96a3401c0c9c425d8c020e"
+      "bytes": 5757,
+      "sha256": "7c71a3304348e4df007f1b23300958b372765f38cc0b9dbe1069f21cb83ac84f"
     },
     "docs/FLOWSEAL_ALT_AND_HOSTS_V35.md": {
       "bytes": 5214,
@@ -118,8 +118,8 @@
       "sha256": "816de2afa44d46426b0795fdb8c5656b986a46f728bcbfdc24114c28f19fe78c"
     },
     "docs/NATIVE_INTERFACE_V401.md": {
-      "bytes": 4454,
-      "sha256": "a7b67bd71c6b5a352aa4c94a79273adcef20dce1552a17471ba20d818ab56dbc"
+      "bytes": 4631,
+      "sha256": "18230338455828ee96a17742da85373b1777fc55c2358005cd0a02a53ec95e52"
     },
     "docs/NATIVE_NAVIGATION_FOCUS_2026.md": {
       "bytes": 1189,
@@ -162,8 +162,8 @@
       "sha256": "bce5819f1a273e0f83d6ea2114bdd16978733fdce0e6180d52c587e4ac6c5a60"
     },
     "docs/QUICK_START.md": {
-      "bytes": 4113,
-      "sha256": "6faf7ca67b5b23b982d68636cc5ba90bd0a09b921a8e44b01e7aea96f3e8ea8d"
+      "bytes": 4362,
+      "sha256": "f6ac919ff2a165f78e05339705e69833cbcffa40b65129231203caaab8be1bb4"
     },
     "docs/RC40_SAFETY_GATE.md": {
       "bytes": 4161,
@@ -214,8 +214,8 @@
       "sha256": "ad18a532e463f291a0aa413aeae445dc990833318c9ec4d9ccf9bbd41371d586"
     },
     "docs/THIRD_PARTY.md": {
-      "bytes": 1668,
-      "sha256": "6348be359c28b9d2ff88cbf55a9b631a4832936a869f4b70be80dd080a6d0c4f"
+      "bytes": 2416,
+      "sha256": "e6b7a0bfd781592be5f1e8deec2007e9a482c58c4af59f2a444e03a531e65a8e"
     },
     "docs/UI_ACCESSIBILITY_V28.md": {
       "bytes": 4506,
@@ -306,8 +306,8 @@
       "sha256": "4e700ba1b6dc53b4f91fae3d416db6ccd7a734e60b4c7368339cc615c057a078"
     },
     "scripts/verify_official_flowseal_profiles.py": {
-      "bytes": 2036,
-      "sha256": "bcb4b9ced59ebc56846d8a96206fb36d034a9279c4d2b0dad7948880ca0b056f"
+      "bytes": 2673,
+      "sha256": "97b8c0f0a66b6142fbd5555941480675011cc6c98d9052880ad587f45e73ed13"
     },
     "scripts/windows_adapter_identity_smoke.py": {
       "bytes": 816,
@@ -354,32 +354,32 @@
       "sha256": "0ba4c6fe1dc77ad5e595e96efde4d7e256b1dabbfba543be7258dfa4fb2c62c8"
     },
     "src/vorqeli_connect/app.py": {
-      "bytes": 106549,
-      "sha256": "b7f74565915cdf50f58b599aa12744146c3a9e2b9b8cb089a7c6c127bbf0d3f5"
+      "bytes": 111865,
+      "sha256": "9a551401fb0cebd103c3b696e78fbb521ce19f0da832873d0c0faa9359d462f5"
     },
     "src/vorqeli_connect/assets_manager.py": {
-      "bytes": 11677,
-      "sha256": "9ec9b568d4b6c995ac345d1daeb5d80e16a975aaab8ad86f295dbe752141ab79"
+      "bytes": 20296,
+      "sha256": "1022682b468e6184a0b83311c4d749bc739d67c9f864a77fdcc7a52fe6d922a1"
     },
     "src/vorqeli_connect/bundled_telegram.py": {
       "bytes": 1565,
       "sha256": "9c5e89747f003cad0b5b6478f7cc0033806f0457a6b006c4e8e11d50a80aa209"
     },
     "src/vorqeli_connect/config.py": {
-      "bytes": 11756,
-      "sha256": "d4a8d06e6d45147c44eeb6c4f7a4b78e9b9128eb45c1931032d6560bb8e3c0a3"
+      "bytes": 12262,
+      "sha256": "490ceaeeac37b94c036a437b43a0b2de4c8cb11e7be9101fea64eaa13fcab236"
     },
     "src/vorqeli_connect/diagnostics.py": {
       "bytes": 2202,
       "sha256": "3ff8e36d6c40e0166cf90924566a5804f024d5f0701309fa52dbfec78be4b666"
     },
     "src/vorqeli_connect/doctor.py": {
-      "bytes": 4601,
-      "sha256": "b4b3f6473aeffb52ffcace96f8edf3f371d6d37bd7913f03302113af1e81c913"
+      "bytes": 5948,
+      "sha256": "4eb4a77f7118e5132df7732414ae02701a5037f8cdf55842448aeeb1bf2299b6"
     },
     "src/vorqeli_connect/engine_adapters.py": {
-      "bytes": 6032,
-      "sha256": "789f3166d60c28282f694c24b1a39d3b69b80dd6132992cac0115ea16f0f3df8"
+      "bytes": 6649,
+      "sha256": "21403709694e4bdfc11e689ae9a0bbcde9cab7bb74bda75582c11c590eecc29d"
     },
     "src/vorqeli_connect/engine_processes.py": {
       "bytes": 3097,
@@ -390,12 +390,12 @@
       "sha256": "f63c3aa11783a392d4c9bf222b0ed2bb5d2e72e4e6bd8bb1f939515639b633aa"
     },
     "src/vorqeli_connect/flowseal_alts.py": {
-      "bytes": 8410,
-      "sha256": "12503687c88cc6539b692dfed99b885b1065027191df64fbee130c861b4d5be3"
+      "bytes": 17283,
+      "sha256": "cbab34bb1141e6a165f4fca5ac6a0e1cae0891c5d5986007d40606fb35839462"
     },
     "src/vorqeli_connect/flowseal_service.py": {
-      "bytes": 4442,
-      "sha256": "858daea1ee01a61063f5ca67e55ba7a3e10b0a86c76fae76ea813da78eb81ff2"
+      "bytes": 5352,
+      "sha256": "34dcd7834afb580c9d4b0310d3a0259d0546b212b37dfd8fc923ded5d97562c8"
     },
     "src/vorqeli_connect/frameless.py": {
       "bytes": 3931,
@@ -442,8 +442,8 @@
       "sha256": "eeb93e199db16518575cda5ab159857c252b82a40e2e332720e9d651a286add9"
     },
     "src/vorqeli_connect/native_ui.py": {
-      "bytes": 43048,
-      "sha256": "3c07ba2b424de4980a9170aa29b272467171e604c4ea5739e0b52a1eac904c59"
+      "bytes": 44209,
+      "sha256": "b19b0c78ee0a5248407c2f757f460c9e6165cf1fa45d44742df75b4f9e7d1eb2"
     },
     "src/vorqeli_connect/network_audit.py": {
       "bytes": 15192,
@@ -582,8 +582,8 @@
       "sha256": "a0cb34a8d3c499665bddfd4aed5323a06f4fe41480bccf8e7cd8da107cea1eef"
     },
     "src/vorqeli_connect/unified.py": {
-      "bytes": 19032,
-      "sha256": "60495384f9d76e4b2e62f39cca8adf80b47a94a56bc8a755d3b92eb77d75ff66"
+      "bytes": 19770,
+      "sha256": "1dddafba04f106ba87c84f8420ffda59c4d57b092224eabb376788c80bcc2af4"
     },
     "src/vorqeli_connect/uninstall_safety.py": {
       "bytes": 5730,
@@ -648,6 +648,10 @@
     "tests/test_flowseal_service.py": {
       "bytes": 3127,
       "sha256": "c3977ef63ea05f24f9bd6380224524e5008c5e3788d379fa07f6a45c1e8d998b"
+    },
+    "tests/test_flowseal_v2_support.py": {
+      "bytes": 18579,
+      "sha256": "0b7e9cadabf1b905bf7bf22e2c14140d46be9b824dab209f890167d4a65bfbc8"
     },
     "tests/test_geohide.py": {
       "bytes": 2038,

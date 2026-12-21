@@ -27,8 +27,9 @@ Discord, YouTube и Telegram Web; прежние PNG ChatGPT и Microsoft ост
 - Настройки: переключатели привязаны к существующему `save_settings`;
   при наличии старых правил GeoHide показываются только инструменты очистки
   HOSTS и восстановления DNS.
-- Сеть: ALT1–ALT13 / AUTO, Game Filter, IPSet и дополнительные ручные
-  профили. Ровно два движка — WinWS и tg-ws-proxy; GeoHide не входит в
+- Сеть: ALT / AUTO (ALT1–14 в Flowseal 2.0.0, ALT1–13 в 1.10.4), Game
+  Filter, IPSet и дополнительные ручные профили. Настройки: выбор версии WinWS
+  (`latest` или закреплённый тег) и автообновление. Ровно два движка — WinWS и tg-ws-proxy; GeoHide не входит в
   подключение.
 
 ## Что не меняли

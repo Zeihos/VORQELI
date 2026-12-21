@@ -69,6 +69,8 @@ class Settings:
     game_udp_ports: str = "1024-65535"
     ipset_mode: str = "loaded"
     flowseal_update_check: bool = True
+    # 'latest' or an explicit stable Flowseal tag (e.g. '2.0.0', '1.10.4').
+    winws_version: str = "latest"
     dns_mode: str = "plain"
     launch_at_startup: bool = True
     minimize_to_tray: bool = True
@@ -91,8 +93,10 @@ _FLAGS = frozenset({
 })
 _STRINGS = frozenset({
     'dpi_profile', 'telegram_source_dir', 'telegram_python', 'dpi_bundle_dir',
+    'winws_version',
 })
 _GEOMETRY = re.compile(r'^[0-9]{3,5}x[0-9]{3,5}(?:\+[0-9]{1,5}\+[0-9]{1,5})?$')
+_WINWS_VERSION = re.compile(r'^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$')
 
 
 def _validate_settings_fields(data: dict) -> dict:
@@ -121,11 +125,17 @@ def _validate_settings_fields(data: dict) -> dict:
             raise ValueError('Некорректный порт Telegram')
         result['telegram_port'] = port
     if 'dpi_mode' in data:
-        from .flowseal_alts import EXTRA_PROFILE_FILES
+        from .flowseal_alts import ALL_ALT_MODES, EXTRA_PROFILE_FILES_V2
         if data['dpi_mode'] not in ('fake', 'multisplit', 'auto', 'alt_auto',
-                                    *(f'alt{i}' for i in range(1,14)), *EXTRA_PROFILE_FILES):
+                                    *ALL_ALT_MODES, *EXTRA_PROFILE_FILES_V2):
             raise ValueError('Неизвестная DPI-стратегия')
         result['dpi_mode'] = data['dpi_mode']
+    if 'winws_version' in data:
+        value = data['winws_version']
+        if (not isinstance(value, str) or
+                (value != 'latest' and not _WINWS_VERSION.fullmatch(value))):
+            raise ValueError('Неизвестная версия WinWS')
+        result['winws_version'] = value
     if 'game_filter_mode' in data:
         from .flowseal_service import GAME_MODES
         if type(data['game_filter_mode']) is not str or data['game_filter_mode'] not in GAME_MODES:

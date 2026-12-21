@@ -30,7 +30,9 @@ from .startup import is_admin, relaunch_elevated, configure_startup, initial_uac
 from .unified import UnifiedController, ConnectionReport
 from .recovery import RecoveryPolicy
 from .engine_adapters import proxy_link
-from .flowseal_alts import ALT_MODES, EXTRA_PROFILE_FILES, ALT_PRIORITY
+from .flowseal_alts import (ALT_MODES, ALT_PRIORITY, ALL_ALT_MODES,
+                            EXTRA_PROFILE_FILES, EXTRA_PROFILE_FILES_V2,
+                            ALT_PRIORITY_V2, detect_bundle_kind)
 from .hosts_overlay import (hosts_path, analyze_hosts, apply_optional_hosts, remove_optional_hosts)
 from .tray_assets import tray_icon
 from .frameless import minimize
@@ -976,11 +978,33 @@ class ConnectApp(tk.Tk):
              'Источник: '+feed.SOURCE_PAGE)
 
 
+    def _winws_release(self) -> tuple[str, str, str]:
+        """Resolve the configured WinWS version to (tag, official URL, SHA-256)."""
+        from .assets_manager import resolve_release
+        version = getattr(self.settings, 'winws_version', 'latest')
+        return resolve_release(version)
+
+    def _installed_bundle(self) -> tuple[str, Path] | None:
+        """Return (bundle kind, path) only for a verified cached Flowseal release."""
+        from .assets_manager import engine_cache_root, engine_integrity
+        try:
+            tag, _, sha = self._winws_release()
+        except ValueError:
+            return None
+        root = engine_cache_root() / ('zapret-' + tag)
+        if engine_integrity(root, release_sha=sha) != 'verified':
+            return None
+        return detect_bundle_kind(root), root
+
     def _show_extra_profiles(self):
         """Show all additional official manual Flowseal presets."""
         if self.running_job:
             return
-        options = list(EXTRA_PROFILE_FILES)
+        installed = self._installed_bundle()
+        kind = installed[0] if installed else '1.10.4'
+        table = EXTRA_PROFILE_FILES_V2 if kind == '2.0.0' else EXTRA_PROFILE_FILES
+        options = list(table)
+        alt_caption = 'ALT1–ALT14' if kind == '2.0.0' else 'ALT1–ALT13'
         dlg = tk.Toplevel(self)
         dlg.title('VORQELI · Ручные профили Flowseal')
         dlg.configure(bg='#111629')
@@ -991,9 +1015,9 @@ class ConnectApp(tk.Tk):
         frame.pack(fill='both', expand=True)
         tk.Label(frame, text='РУЧНОЙ ВЫБОР FLOWSEAL', bg='#111629', fg=FG,
                  font=('Segoe UI', 16, 'bold')).pack(anchor='w')
-        tk.Label(frame, text='AUTO использует только ALT1–ALT13. Ни один .bat не исполняется.',
+        tk.Label(frame, text=f'AUTO использует только {alt_caption}. Ни один .bat не исполняется.',
                  bg='#111629', fg=FG).pack(anchor='w', pady=9)
-        names = {mode: EXTRA_PROFILE_FILES[mode].removeprefix('general').removesuffix('.bat').strip(' ()') or 'GENERAL'
+        names = {mode: table[mode].removeprefix('general').removesuffix('.bat').strip(' ()') or 'GENERAL'
                  for mode in options}
         listbox = tk.Listbox(frame, bg='#1B2238', fg=FG, selectbackground='#6050A0',
                             selectforeground='white', exportselection=False,
@@ -1017,7 +1041,7 @@ class ConnectApp(tk.Tk):
                   bg='#6050A0', fg='white', bd=0, padx=14, pady=10).pack(anchor='e')
 
     def _set_dpi_mode(self, mode: str):
-        if self.running_job or mode not in (*ALT_MODES, *EXTRA_PROFILE_FILES, 'alt_auto', 'fake', 'multisplit') or self.settings.dpi_mode==mode:
+        if self.running_job or mode not in (*ALL_ALT_MODES, *EXTRA_PROFILE_FILES_V2, 'alt_auto', 'fake', 'multisplit') or self.settings.dpi_mode==mode:
             return
         previous=self.settings.dpi_mode
         self.settings.dpi_mode=mode
@@ -1033,36 +1057,82 @@ class ConnectApp(tk.Tk):
 
 
     def _check_flowseal_upstream(self, *, forced: bool = False):
-        """Read-only background check; never install third-party executables."""
-        if not forced and not self.settings.flowseal_update_check:
+        """Background WinWS update from the official Flowseal GitHub release only.
+
+        Runs at startup when flowseal_update_check is on (or on explicit request).
+        Every archive is verified against GitHub's SHA-256 digest before unpacking;
+        a failed update leaves the existing verified cache untouched. Never uses Tk
+        from the worker thread.
+        """
+        if not forced and not getattr(self.settings, 'flowseal_update_check', True):
             return
         def worker():
             try:
-                from .flowseal_service import check_flowseal_version, is_newer_flowseal
-                from .assets_manager import ZAPRET_TAG
-                latest = check_flowseal_version()
-                if is_newer_flowseal(latest, ZAPRET_TAG):
-                    message = ('Flowseal ' + latest +
-                               ' доступен; встроен ' + ZAPRET_TAG +
-                               '. Установка только после проверки нового релиза.')
+                from . import assets_manager as assets
+                version = getattr(self.settings, 'winws_version', 'latest')
+                try:
+                    catalog = assets.fetch_releases()
+                except (OSError, ValueError, UnicodeError):
+                    catalog = None  # Built-in verified pins still work offline.
+                if version in (None, 'latest'):
+                    tag, url, sha = assets.latest_release(catalog)
                 else:
-                    message = 'Версия Flowseal проверена: ' + ZAPRET_TAG
-                if forced or is_newer_flowseal(latest, ZAPRET_TAG):
-                    self.events.put(('progress', message))
-            except (OSError, ValueError, UnicodeError) as exc:
-                if forced:
-                    self.events.put(('progress', 'Не удалось проверить Flowseal: ' + str(exc)))
-        threading.Thread(target=worker, daemon=True, name='FlowsealVersionCheck').start()
+                    tag, url, sha = assets.resolve_release(version, catalog=catalog)
+                dest = assets.engine_cache_root() / ('zapret-' + tag)
+                if (assets.engine_integrity(dest, release_sha=sha) == 'verified' and
+                        (dest / 'lists/list-general.txt').is_file() and
+                        (dest / 'LICENSE.txt').is_file()):
+                    if forced:
+                        self.events.put(('progress',
+                                         'Flowseal ' + tag + ' уже установлен и проверен.'))
+                    return
+                assets.ensure_zapret(
+                    version=tag, url=url, expected_sha=sha, catalog=catalog,
+                    progress=lambda message: self.events.put(('progress', message)))
+                self.events.put(('progress',
+                                 'Flowseal ' + tag + ' установлен и проверен по SHA-256.'))
+            except Exception as exc:
+                self.events.put(('progress', 'Не удалось обновить Flowseal: ' + str(exc)))
+        threading.Thread(target=worker, daemon=True, name='FlowsealUpdate').start()
+
+    def _cycle_winws_version(self):
+        """Switch Settings → WinWS between 'latest' and the known stable tags."""
+        if getattr(self, 'running_job', False):
+            return
+        from .assets_manager import KNOWN_RELEASES, VERSION_TAG
+        options = ['latest'] + sorted(KNOWN_RELEASES, key=lambda t: tuple(map(int, t.split('.'))),
+                                      reverse=True)
+        current = getattr(self.settings, 'winws_version', 'latest')
+        if current not in options:
+            options.append(current)
+        target = options[(options.index(current) + 1) % len(options)] if current in options else 'latest'
+        if target != 'latest' and not VERSION_TAG.fullmatch(target):
+            target = 'latest'
+        previous = current
+        self.settings.winws_version = target
+        try:
+            save_settings(self.settings)
+        except (OSError, ValueError) as exc:
+            self.settings.winws_version = previous
+            self.detail = 'Не удалось сохранить версию WinWS: ' + str(exc)
+        else:
+            self.detail = ('Версия WinWS: ' + ('последняя стабильная (авто)' if target == 'latest'
+                                               else target) + '. Переподключитесь, чтобы применить.'
+                           if self.settings.desired_enabled else
+                           'Версия WinWS: ' + ('последняя стабильная (авто)' if target == 'latest'
+                                               else target))
+        self._draw()
 
     def _show_flowseal_extra_settings(self):
         """IPSet selection and safe upstream check without executing service.bat."""
         if self.running_job:
             return
         from .flowseal_service import IPSET_MODES
+        from .assets_manager import KNOWN_RELEASES, VERSION_TAG
         dlg = tk.Toplevel(self)
         dlg.title('VORQELI · IPSet и обновления Flowseal')
         dlg.configure(bg='#111629')
-        dlg.geometry('520x295')
+        dlg.geometry('520x390')
         dlg.transient(self)
         dlg.grab_set()
         frame = tk.Frame(dlg, bg='#111629', padx=22, pady=20)
@@ -1073,29 +1143,53 @@ class ConnectApp(tk.Tk):
                  bg='#111629', fg=FG, wraplength=460).pack(anchor='w', pady=8)
         mode = tk.StringVar(value=self.settings.ipset_mode)
         tk.OptionMenu(frame, mode, *IPSET_MODES).pack(fill='x', pady=3)
-        check = tk.BooleanVar(value=self.settings.flowseal_update_check)
-        tk.Checkbutton(frame, text='Auto-Update Check — проверять версию при запуске',
+        tk.Label(frame, text='Версия WinWS (официальный релиз Flowseal, только .zip + SHA-256)',
+                 bg='#111629', fg=FG, wraplength=460).pack(anchor='w', pady=(14, 2))
+        version_options = ['latest'] + sorted(
+            KNOWN_RELEASES, key=lambda t: tuple(map(int, t.split('.'))), reverse=True)
+        current_version = getattr(self.settings, 'winws_version', 'latest')
+        if current_version not in version_options:
+            version_options.append(current_version)
+        version = tk.StringVar(value=current_version)
+        version_menu = tk.OptionMenu(frame, version, *version_options)
+        version_menu.pack(fill='x', pady=3)
+        def version_label(value):
+            return 'latest — последняя стабильная (авто)' if value == 'latest' else value
+        version_menu['menu'].delete(0, 'end')
+        for option in version_options:
+            version_menu['menu'].add_command(
+                label=version_label(option), command=lambda v=option: version.set(v))
+        check = tk.BooleanVar(value=getattr(self.settings, 'flowseal_update_check', True))
+        tk.Checkbutton(frame, text='Auto-Update — обновлять WinWS при запуске',
                        variable=check, bg='#111629', fg=FG, selectcolor='#343252',
                        activebackground='#111629', activeforeground=FG).pack(anchor='w', pady=15)
         actions = tk.Frame(frame, bg='#111629')
         actions.pack(fill='x')
         def save():
             new_mode = mode.get()
+            new_version = version.get()
             if new_mode not in IPSET_MODES:
                 messagebox.showerror('IPSet', 'Неизвестный режим IPSet', parent=dlg)
                 return
-            before = (self.settings.ipset_mode, self.settings.flowseal_update_check)
-            self.settings.ipset_mode, self.settings.flowseal_update_check = new_mode, bool(check.get())
+            if new_version != 'latest' and not VERSION_TAG.fullmatch(new_version):
+                messagebox.showerror('WinWS', 'Неизвестная версия WinWS', parent=dlg)
+                return
+            before = (self.settings.ipset_mode, self.settings.flowseal_update_check,
+                      getattr(self.settings, 'winws_version', 'latest'))
+            self.settings.ipset_mode = new_mode
+            self.settings.flowseal_update_check = bool(check.get())
+            self.settings.winws_version = new_version
             try:
                 save_settings(self.settings)
             except (OSError, ValueError) as exc:
-                self.settings.ipset_mode, self.settings.flowseal_update_check = before
+                (self.settings.ipset_mode, self.settings.flowseal_update_check,
+                 self.settings.winws_version) = before
                 messagebox.showerror('IPSet', str(exc), parent=dlg)
                 return
-            self.detail = 'Настройки Flowseal сохранены. Переподключитесь для применения IPSet.'
+            self.detail = 'Настройки Flowseal сохранены. Переподключитесь для применения.'
             dlg.destroy()
             self._draw()
-        tk.Button(actions, text='ПРОВЕРИТЬ ВЕРСИЮ', command=lambda: self._check_flowseal_upstream(forced=True),
+        tk.Button(actions, text='ПРОВЕРИТЬ / ОБНОВИТЬ', command=lambda: self._check_flowseal_upstream(forced=True),
                   bg='#343252', fg=FG, bd=0, padx=10, pady=9).pack(side='left')
         tk.Button(actions, text='СОХРАНИТЬ', command=save,
                   bg='#6050A0', fg='white', bd=0, padx=14, pady=9).pack(side='right')
